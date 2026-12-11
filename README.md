@@ -18,18 +18,19 @@
 ./
   include/         头文件
     Books.h          书籍管理类
-    Command.h        命令处理类
-    Error.h          异常
+    Error.h          异常类
     FileMap.h        查询数据库类
     Log.h            日志类
-    String.h         字符串支持
+    Server.h         命令处理类
+    String.h         定长字符串
     Users.h          用户管理类
+    Wchar.h          宽字节字符控制
   src/             实现文件
     Books.cpp        书籍管理类
-    Command.cpp      命令处理类
-    FileMap.cpp      查询数据库类
+    Error.cpp        异常类
     Log.cpp          日志类
     main.cpp         主程序
+    Server.cpp       命令处理类
     Users.cpp        用户管理类
 ```
 
@@ -66,7 +67,7 @@
 - 输入：处理命令行输入，分词，校验用户权限，并转接各个其他模块。
 - 登录：调用用户模块，切换当前登录用户。
 
-### 数据管理模块（维护数据库）
+### 数据管理模块
 
 - 写入：向文件写入新数据。（系统）
 - 查询：输入字段，按字段查询，返回对应信息。（系统）
@@ -77,6 +78,11 @@
 ### 查询数据库
 
 实现较为快速的插入、查找、删除。
+
+用于：
+
+- 用户： UserID 到用户信息的映射。
+- // todo
 
 文件结构如下：
 
@@ -102,9 +108,13 @@
 
 ## 类、结构体设计
 
+### 异常类
+
+继承 std::runtime_error ，提供异常处理，声明于 Error.h ，实现于 Error.cpp 。
+
 ### 定长字符串类（模板类）
 
-提供可比较的定长字符串。
+提供可比较的定长字符串，模板类提供于 String.h 。
 
 模板参数说明如下：
 
@@ -142,7 +152,7 @@ bool operator==(const String_Static& a, const String_Static& b)
 
 ### 查询数据库类（模板类）
 
-提供文件维护的映射表。
+提供文件维护的映射表，模板类提供于 FileMap.h 。
 
 提供 Insert, Delete, Find 接口。
 
@@ -189,11 +199,60 @@ std::vector<ValueType> Find(const KeyType &key)
 
 ### 用户管理类
 
-// todo
+提供用户信息管理和登录信息管理功能，声明于 Users.h ，实现于 Users.cpp 。
+
+公有接口说明如下：
+
+```cpp
+UserManager();
+```
+
+初始化用户管理器。
+
+- 若找不到 root 用户，说明没有初始化过数据库，则创建一个 UserID 和 UserName 为 root ， Password 为 sjtu 的用户。
+- 往登录栈中放入一个 UserID 为空，权限为 0 的游客。
+
+```cpp
+void Su(UserID userid, std::optional<Password> passwd);
+```
+
+登录：使登录帐户变为已登录状态，当前帐户变为该帐户。
+
+```cpp
+void Logout();
+```
+
+注销：撤销最后一次成功执行的 su 指令效果。
+
+```cpp
+ void Register(UserID userid, Password passwd, UserName username);
+```
+
+注册信息如指令格式所示，权限等级为 {1} 的帐户。
+
+```cpp
+void Passwd(UserID userid, std::optional<Password> cur_passwd, Password new_passwd);
+```
+
+修改指定帐户的密码。
+
+```cpp
+void Useradd(UserID userid, Password passwd, Privilege privilege, UserName username);
+```
+
+创建信息如指令格式所示的帐户。
+
+```cpp
+void Delete(UserID userid);
+```
+
+删除指定帐户。
 
 ### 命令处理类
 
-对于每一行命令，维护参数列 args ，并提供 Execute() 接口。
+维护一个用户管理类和一个图书管理类，提供 Execute 接口解析命令。
+
+// todo
 
 ## 其他补充说明
 

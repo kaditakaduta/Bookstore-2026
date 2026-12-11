@@ -5,14 +5,14 @@ int main()
     String cmd;
     while (true)
     {
-        getline(cin, cmd);
+        getline(commandin, cmd);
         try
         {
-            Command(cmd).execute();
+            Command(cmd).Execute();
         }
         catch (...)
         {
-            cout << "Invalid\n";
+            commandout << "Invalid\n";
         }
     }
 }

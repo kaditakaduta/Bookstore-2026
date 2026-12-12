@@ -1,39 +1,9 @@
-// String.h 字符串支持
+// String.h: 定长字符串
 
 #pragma once
 
-#include <string>
-#include <sstream>
-#include <iostream>
-#include <cstring>
-
-#define USE_WIDE_CHAR
-
-#ifdef USE_WIDE_CHAR
-
-using String = std::wstring;
-using Stringstream = std::wstringstream;
-using Char = wchar_t;
-#define commandin std::wcin
-#define commandout std::wcout
-#define Strcmp wcscmp
-#define Strlen wcslen
-#define Strcpy wcscpy
-#define _T(x) L##x
-
-#else
-
-using String = std::string;
-using Stringstream = std::stringstream;
-using Char = char;
-#define commandin std::cin
-#define commandout std::cout
-#define Strcmp strcmp
-#define Strlen strlen
-#define Strcpy strcpy
-#define _T(x) x
-
-#endif // USE_WIDE_CHAR
+#include "Wchar.h"
+#include "Error.h"
 
 // comparable static length string.
 template <unsigned int length>
@@ -48,7 +18,7 @@ public:
     {
         if (Strlen(cstring) > length)
         {
-            throw "String_Static overflow!";
+            throw BookstoreError(_T("String_Static overflow!"));
         }
         Strcpy(value_, cstring);
     }

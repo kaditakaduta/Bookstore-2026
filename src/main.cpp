@@ -1,18 +1,24 @@
-#include "Command.h"
+// main.cpp: 程序的入口点
+
+#include "Server.h"
 
 int main()
 {
+    Server server_;
     String cmd;
+
     while (true)
     {
-        getline(commandin, cmd);
+        getline(consolein, cmd);
+        consoleerr << cmd << _T("\n");
         try
         {
-            Command(cmd).Execute();
+            server_.Execute(cmd);
         }
-        catch (...)
+        catch (BookstoreError &e)
         {
-            commandout << "Invalid\n";
+            consoleout << _T("Invalid\n");
+            consoleerr << _T("[ERRMSG]") << e.message() << _T("\n");
         }
     }
 }

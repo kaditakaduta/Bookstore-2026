@@ -1,0 +1,49 @@
+// Users.h: 用户管理类
+
+#pragma once
+
+#include "FileMap.h"
+#include <optional>
+
+using UserID = String_Static<30>;
+using UserName = String_Static<30>;
+using Password = String_Static<30>;
+using Privilege = int;
+
+class UserManager
+{
+
+    // 用户ID到用户信息的映射
+    FileMap<UserID, std::tuple<UserName, Password, Privilege>> user_db_;
+
+    // 登录栈
+    std::vector<std::pair<UserID, Privilege>> login_stack_;
+
+public:
+    // 初始化用户管理器
+    UserManager();
+
+    // {0} su [UserID] ([Password])?
+    // 使登录帐户变为已登录状态，当前帐户变为该帐户。
+    void Su(UserID userid, std::optional<Password> passwd);
+
+    // {1} logout
+    // 撤销最后一次成功执行的 su 指令效果。
+    void Logout();
+
+    // {0} register [UserID] [Password] [Username]
+    // 注册信息如指令格式所示，权限等级为 {1} 的帐户。
+    void Register(UserID userid, Password passwd, UserName username);
+
+    // {1} passwd [UserID] ([CurrentPassword])? [NewPassword]
+    // 修改指定帐户的密码。
+    void Passwd(UserID userid, std::optional<Password> cur_passwd, Password new_passwd);
+
+    // {3} useradd [UserID] [Password] [Privilege] [Username]
+    // 创建信息如指令格式所示的帐户。
+    void Useradd(UserID userid, Password passwd, Privilege privilege, UserName username);
+
+    // {7} delete [UserID]
+    // 删除指定帐户。
+    void Delete(UserID userid);
+};

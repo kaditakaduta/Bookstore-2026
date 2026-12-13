@@ -20,6 +20,7 @@
     Books.h          书籍管理类
     Error.h          异常类
     FileMap.h        查询数据库类
+    Finance.h        财务管理
     Log.h            日志类
     Server.h         命令处理类
     String.h         定长字符串
@@ -28,6 +29,7 @@
   src/             实现文件
     Books.cpp        书籍管理类
     Error.cpp        异常类
+    Finance.cpp      财务管理
     Log.cpp          日志类
     main.cpp         主程序
     Server.cpp       命令处理类
@@ -272,7 +274,9 @@ BookManager();
 
 #### 钱管理类
 
-以分为单位存储和处理钱，提供钱的加法、乘法、比较、构造（校验合法性）和输出。
+以分为单位存储和处理钱，提供钱的加法、乘法、减法、比较、构造（校验合法性）和输出等。
+
+声明于 Finance.h ，实现于 Finance.cpp。同时被财务日志使用。
 
 ```cpp
 class Money
@@ -285,6 +289,8 @@ public:
     friend Myostream &operator<<(Myostream &os, const Money &rhs);
     Money operator*(long long rhs);
     Money &operator+=(Money rhs);
+    Money operator+(Money rhs);
+    Money operator-(Money rhs);
     bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
     bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
 };
@@ -380,6 +386,38 @@ int UserCount();
 返回当前用户栈大小，用于维护 BookManager 那边的 select 栈。
 
 ### 交易日志类
+
+记录交易的编号和累计收入、支出。声明于 Finance.h ，实现于 Finance.cpp 。
+
+```cpp
+class FinanceLog;
+```
+
+公有接口说明如下：
+
+```cpp
+    FinanceLog();
+```
+
+初始化财务日志。
+
+```cpp
+    void Spend(const Money &money_spent);
+```
+
+记录一笔支出。
+
+```cpp
+    void Earn(const Money &money_earned);
+```
+
+记录一笔收入。
+
+```cpp
+    void Check(std::optional<long long> count);
+```
+
+查询最近 count 笔的收支。
 
 ### 命令处理类
 

@@ -16,6 +16,10 @@ public:
 
     String_Static(const Char *cstring)
     {
+        if (!cstring)
+        {
+            throw BookstoreError(_T("String_Static: unknown error."));
+        }
         if (Strlen(cstring) > length)
         {
             throw BookstoreError(_T("String_Static overflow!"));
@@ -51,5 +55,11 @@ public:
     bool operator!=(const String_Static &rhs) const
     {
         return Strcmp(value_, rhs.value_) != 0;
+    }
+
+    friend Myostream &operator<<(Myostream &os, const String_Static &rhs)
+    {
+        os << rhs.value_;
+        return os;
     }
 };

@@ -18,7 +18,7 @@ int main()
         catch (BookstoreError &e)
         {
             consoleout << _T("Invalid\n");
-            consoleerr << _T("[ERRMSG]") << e.message() << _T("\n");
+            consoleerr << _T("[ERRMSG] ") << e.message() << _T("\n");
         }
     }
 }

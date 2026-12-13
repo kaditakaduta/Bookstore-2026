@@ -3,10 +3,12 @@
 #pragma once
 
 #include "Users.h"
+#include "Books.h"
 
 class Server
 {
     UserManager user_manager_;
+    BookManager book_manager_;
 
 public:
     Server();

@@ -142,3 +142,15 @@ void UserManager::Delete(UserID userid)
 
     user_db_.Delete(userid, res[0]);
 }
+
+// 检查权限，验证当前用户权限是否达到 [required_privilege]。
+bool UserManager::CheckPrivilege(Privilege required_privilege)
+{
+    return login_stack_.back().second >= required_privilege;
+}
+
+// 返回登录栈大小。
+int UserManager::UserCount()
+{
+    return login_stack_.size();
+}

@@ -46,4 +46,10 @@ public:
     // {7} delete [UserID]
     // 删除指定帐户。
     void Delete(UserID userid);
+
+    // 验证当前权限是否大于等于 [required_privilege]。
+    bool CheckPrivilege(Privilege required_privilege);
+
+    // 获取当前用户栈大小。
+    int UserCount();
 };

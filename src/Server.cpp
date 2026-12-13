@@ -2,16 +2,59 @@
 
 #include "Server.h"
 
-Server::Server() : user_manager_()
+Server::Server() : user_manager_(), book_manager_()
 {
 }
 
 void Server::Execute(const String &cmd)
 {
-    Stringstream iss(cmd);
-    String arg;
     std::vector<String> args_;
-    while (iss >> arg)
+    String arg;
+    bool quote_flag = false;
+    for (auto &c : cmd)
+    {
+        if (quote_flag)
+        {
+            if (c == _T('\"'))
+            {
+                quote_flag = false;
+                arg += c;
+                args_.push_back(arg);
+                arg.clear();
+            }
+            else
+            {
+                arg += c;
+            }
+        }
+        else
+        {
+            if (c == _T('\"'))
+            {
+                arg += c;
+                quote_flag = true;
+            }
+            else if (c == _T(' '))
+            {
+                if (!arg.empty())
+                {
+                    args_.push_back(arg);
+                    arg.clear();
+                }
+            }
+            else
+            {
+                arg += c;
+            }
+        }
+    }
+
+    if (quote_flag)
+    {
+        throw BookstoreError(_T("Server: Quote mark not closed."));
+    }
+
+    if (!arg.empty())
     {
         args_.push_back(arg);
     }
@@ -108,19 +151,206 @@ void Server::Execute(const String &cmd)
     }
     else if (arg0 == _T("show"))
     {
-        // todo: show finance
+        if (args_.size() == 1)
+        {
+            if (!user_manager_.CheckPrivilege(1))
+            {
+                throw BookstoreError(_T("Show: Unauthorized."));
+            }
+            book_manager_.Show();
+        }
+        else if (args_.size() == 2)
+        {
+            if (args_[1] == _T("finance"))
+            {
+                // todo: show finance
+            }
+
+            if (!user_manager_.CheckPrivilege(1))
+            {
+                throw BookstoreError(_T("Show: Unauthorized."));
+            }
+            if (args_[1].substr(0, 6) == _T("-ISBN="))
+            {
+                book_manager_.Show(ISBN(args_[1].substr(6).c_str()));
+            }
+            else if (args_[1].substr(0, 7) == _T("-name=\""))
+            {
+                if (args_[1].back() != _T('\"'))
+                {
+                    throw BookstoreError(_T("Server: Something behind right quote mark."));
+                }
+                book_manager_.Show(std::nullopt, BookName(args_[1].substr(7, args_[1].size() - 8).c_str()));
+            }
+            else if (args_[1].substr(0, 9) == _T("-author=\""))
+            {
+                if (args_[1].back() != _T('\"'))
+                {
+                    throw BookstoreError(_T("Server: Something behind right quote mark."));
+                }
+                book_manager_.Show(std::nullopt, std::nullopt, Author(args_[1].substr(9, args_[1].size() - 10).c_str()));
+            }
+            else if (args_[1].substr(0, 10) == _T("-keyword=\""))
+            {
+                if (args_[1].back() != _T('\"'))
+                {
+                    throw BookstoreError(_T("Server: Something behind right quote mark."));
+                }
+                book_manager_.Show(std::nullopt, std::nullopt, std::nullopt, Keyword(args_[1].substr(10, args_[1].size() - 11).c_str()));
+            }
+            else
+            {
+                throw BookstoreError(_T("Show: Unknown argument."));
+            }
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
     }
     else if (arg0 == _T("buy"))
     {
+        if (args_.size() == 3)
+        {
+            if (!user_manager_.CheckPrivilege(1))
+            {
+                throw BookstoreError(_T("Buy: Unauthorized."));
+            }
+            Quantity q;
+            try
+            {
+                q = std::stoull(args_[2]);
+            }
+            catch (...)
+            {
+                throw BookstoreError(_T("Buy: Quantity wrong."));
+            }
+            book_manager_.Buy(ISBN(args_[1].c_str()), q);
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
     }
     else if (arg0 == _T("select"))
     {
+        if (args_.size() == 2)
+        {
+            if (!user_manager_.CheckPrivilege(3))
+            {
+                throw BookstoreError(_T("Select: Unauthorized."));
+            }
+            book_manager_.Select(ISBN(args_[1].c_str()), user_manager_.UserCount());
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
     }
     else if (arg0 == _T("modify"))
     {
+        if (args_.size() > 1 && args_.size() < 7)
+        {
+            if (!user_manager_.CheckPrivilege(3))
+            {
+                throw BookstoreError(_T("Modify: Unauthorized."));
+            }
+
+            std::optional<ISBN> isbn;
+            std::optional<BookName> bookname;
+            std::optional<Author> author;
+            std::optional<Keywords> keywords;
+            std::optional<Price> price;
+
+            for (int i = 1; i < args_.size(); ++i)
+            {
+                if (args_[i].substr(0, 6) == _T("-ISBN="))
+                {
+                    if (isbn.has_value())
+                    {
+                        throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    isbn = ISBN(args_[i].substr(6).c_str());
+                }
+                else if (args_[i].substr(0, 7) == _T("-name=\""))
+                {
+                    if (bookname.has_value())
+                    {
+                        throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    if (args_[i].back() != _T('\"'))
+                    {
+                        throw BookstoreError(_T("Server: Something behind right quote mark."));
+                    }
+                    bookname = BookName(args_[i].substr(7, args_[i].size() - 8).c_str());
+                }
+                else if (args_[i].substr(0, 9) == _T("-author=\""))
+                {
+                    if (author.has_value())
+                    {
+                        throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    if (args_[i].back() != _T('\"'))
+                    {
+                        throw BookstoreError(_T("Server: Something behind right quote mark."));
+                    }
+                    author = Author(args_[i].substr(9, args_[i].size() - 10).c_str());
+                }
+                else if (args_[i].substr(0, 10) == _T("-keyword=\""))
+                {
+                    if (keywords.has_value())
+                    {
+                        throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    if (args_[i].back() != _T('\"'))
+                    {
+                        throw BookstoreError(_T("Server: Something behind right quote mark."));
+                    }
+                    keywords = Keywords(args_[i].substr(10, args_[i].size() - 11).c_str());
+                }
+                else if (args_[i].substr(0, 7) == _T("-price="))
+                {
+                    if (price.has_value())
+                    {
+                        throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    price = Price((args_[i].substr(7)));
+                }
+                else
+                {
+                    throw BookstoreError(_T("Modify: Unknown argument."));
+                }
+            }
+            book_manager_.Modify(isbn, bookname, author, keywords, price, user_manager_.UserCount());
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
     }
     else if (arg0 == _T("import"))
     {
+        if (args_.size() == 3)
+        {
+            if (!user_manager_.CheckPrivilege(3))
+            {
+                throw BookstoreError(_T("Import: Unauthorized."));
+            }
+            Quantity q;
+            try
+            {
+                q = std::stoull(args_[1]);
+            }
+            catch (...)
+            {
+                throw BookstoreError(_T("Buy: Quantity wrong."));
+            }
+            book_manager_.Import(q, TotalCost((args_[2])), user_manager_.UserCount());
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
     }
     else if (arg0 == _T("log"))
     {

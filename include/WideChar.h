@@ -1,4 +1,4 @@
-// Wchar.h: 宽字节字符控制
+// WideChar.h: 宽字节字符控制
 
 #pragma once
 

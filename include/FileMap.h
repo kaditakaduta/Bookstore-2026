@@ -9,7 +9,7 @@
 #include <map>
 #include <vector>
 
-#include "String.h"
+#include "StringStatic.h"
 
 // Map [KeyType] to [ValueMap] using a file. (Template)
 template <typename KeyType, typename ValueType>

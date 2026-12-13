@@ -1,8 +1,8 @@
-// String.h: 定长字符串
+// StringStatic.h: 定长字符串
 
 #pragma once
 
-#include "Wchar.h"
+#include "WideChar.h"
 #include "Error.h"
 
 // comparable static length string.

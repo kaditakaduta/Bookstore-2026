@@ -23,9 +23,9 @@
     Finance.h        财务管理
     Log.h            日志类
     Server.h         命令处理类
-    String.h         定长字符串
+    StringStatic.h   定长字符串
     Users.h          用户管理类
-    Wchar.h          宽字节字符控制
+    WideChar.h       宽字节字符控制
   src/             实现文件
     Books.cpp        书籍管理类
     Error.cpp        异常类

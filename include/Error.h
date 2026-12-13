@@ -1,7 +1,7 @@
 // Error.h: 异常
 
 #include <stdexcept>
-#include "Wchar.h"
+#include "WideChar.h"
 
 class BookstoreError : public std::runtime_error
 {

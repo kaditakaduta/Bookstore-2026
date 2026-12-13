@@ -90,6 +90,7 @@ void BookManager::Buy(ISBN isbn, Quantity quantity)
     consoleout << std::get<3>(i) * quantity << _T("\n");
     book_db_.Delete(isbn, res[0]);
     book_db_.Insert(isbn, i);
+    finance_log_.Earn(std::get<3>(i) * quantity);
 }
 
 void BookManager::Select(ISBN isbn, int user_count)
@@ -195,76 +196,7 @@ void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count
     std::get<5>(info) += quantity;
     std::get<4>(info) += total_cost;
     book_db_.Insert(isbn, info);
-}
-
-Myostream &operator<<(Myostream &os, const Money &rhs)
-{
-    if (rhs.value_ < 100)
-    {
-        os << _T("0.");
-    }
-    else
-    {
-        os << rhs.value_ / 100 << _T(".");
-    }
-    if (rhs.value_ % 100 < 10)
-    {
-        os << 0;
-    }
-    os << rhs.value_ % 100;
-    return os;
-}
-
-Money::Money(const String &str)
-{
-    for (auto &c : str)
-    {
-        if (!((_T('0') <= c && c <= _T('9') || c == _T('.'))))
-        {
-            throw BookstoreError(_T("Money: Invalid character."));
-        }
-    }
-    try
-    {
-        auto i = str.find(_T('.'));
-        if (i == str.npos)
-        {
-            value_ = std::stoull(str) * 100;
-        }
-        else
-        {
-            value_ = std::stoull(str.substr(0, i)) * 100;
-            if (str.size() == i + 2)
-            {
-                value_ += std::stoull(str.substr(i + 1, 1)) * 10;
-            }
-            else if (str.size() == i + 3)
-            {
-                value_ += std::stoull(str.substr(i + 1, 2));
-            }
-            else
-            {
-                throw std::exception();
-            }
-        }
-    }
-    catch (...)
-    {
-        throw BookstoreError(_T("Money: Invalid money."));
-    }
-}
-
-Money Money::operator*(long long rhs)
-{
-    Money res = (*this);
-    res.value_ *= rhs;
-    return res;
-}
-
-Money &Money::operator+=(Money rhs)
-{
-    value_ += rhs.value_;
-    return (*this);
+    finance_log_.Spend(total_cost);
 }
 
 Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())

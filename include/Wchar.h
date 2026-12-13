@@ -21,6 +21,7 @@ using Char = wchar_t;
 #define Strlen wcslen
 #define Strcpy wcscpy
 #define Myostream std::wostream
+#define ToString std::to_wstring
 #define _T(x) L##x
 
 #else
@@ -36,5 +37,6 @@ using Char = char;
 #define Strcpy strcpy
 #define _T(x) x
 #define Myostream std::ostream
+#define ToString std::to_string
 
 #endif // USE_WIDE_CHAR

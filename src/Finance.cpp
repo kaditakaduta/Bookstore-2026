@@ -1,0 +1,153 @@
+// Finance.cpp: 财务
+
+#include "Finance.h"
+
+Myostream &operator<<(Myostream &os, const Money &rhs)
+{
+    if (rhs.value_ < 100)
+    {
+        os << _T("0.");
+    }
+    else
+    {
+        os << rhs.value_ / 100 << _T(".");
+    }
+    if (rhs.value_ % 100 < 10)
+    {
+        os << 0;
+    }
+    os << rhs.value_ % 100;
+    return os;
+}
+
+Money::Money(const String &str)
+{
+    for (auto &c : str)
+    {
+        if (!((_T('0') <= c && c <= _T('9') || c == _T('.'))))
+        {
+            throw BookstoreError(_T("Money: Invalid character."));
+        }
+    }
+    try
+    {
+        auto i = str.find(_T('.'));
+        if (i == str.npos)
+        {
+            value_ = std::stoull(str) * 100;
+        }
+        else
+        {
+            value_ = std::stoull(str.substr(0, i)) * 100;
+            if (str.size() == i + 2)
+            {
+                value_ += std::stoull(str.substr(i + 1, 1)) * 10;
+            }
+            else if (str.size() == i + 3)
+            {
+                value_ += std::stoull(str.substr(i + 1, 2));
+            }
+            else
+            {
+                throw std::exception();
+            }
+        }
+    }
+    catch (...)
+    {
+        throw BookstoreError(_T("Money: Invalid money."));
+    }
+}
+
+Money Money::operator*(long long rhs)
+{
+    Money res = (*this);
+    res.value_ *= rhs;
+    return res;
+}
+
+Money &Money::operator+=(Money rhs)
+{
+    value_ += rhs.value_;
+    return (*this);
+}
+
+Money Money::operator+(Money rhs)
+{
+    Money res = (*this);
+    res += rhs;
+    return res;
+}
+
+Money Money::operator-(Money rhs)
+{
+    Money res = (*this);
+    if (res.value_ < rhs.value_)
+    {
+        throw BookstoreError(_T("Money: minus causing money negative."));
+    }
+    res.value_ -= rhs.value_;
+    return res;
+}
+
+FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
+{
+    auto reccnt = finance_log_.Find(_T("count"));
+    if (reccnt.empty())
+    {
+        finance_log_.Insert(_T("0"), std::make_pair(Money(_T("0")), Money(_T("0"))));
+        cnt_ = 0;
+    }
+    else
+    {
+        cnt_ = static_cast<unsigned long long>(reccnt[0].first) / 100;
+    }
+}
+
+FinanceLog::~FinanceLog()
+{
+    auto reccnt = finance_log_.Find(_T("count"));
+    if (!reccnt.empty())
+    {
+        finance_log_.Delete(_T("count"), reccnt[0]);
+    }
+    finance_log_.Insert(_T("count"), std::make_pair(Money(ToString(cnt_ * 100).c_str()), Money()));
+}
+
+void FinanceLog::Spend(const Money &money_spent)
+{
+    auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+    ++cnt_;
+    finance_log_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first, now.second + money_spent));
+}
+
+void FinanceLog::Earn(const Money &money_earned)
+{
+    auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+    ++cnt_;
+    finance_log_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first + money_earned, now.second));
+}
+
+void FinanceLog::Check(std::optional<long long> count)
+{
+    if (!count.has_value())
+    {
+        auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+        consoleout << _T("+ ") << now.first << _T(" - ") << now.second << _T("\n");
+        return;
+    }
+    if (count.value() == 0)
+    {
+        consoleout << _T("\n");
+    }
+    else if (count.value() > cnt_)
+    {
+        throw BookstoreError(_T("FinanceLog: no so many trades."));
+    }
+    else
+    {
+        auto his = finance_log_.Find(ToString(cnt_ - count.value()).c_str())[0];
+        auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+        consoleout << _T("+ ") << now.first - his.first << _T(" - ") << now.second - his.second << _T("\n");
+    }
+}

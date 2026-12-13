@@ -3,6 +3,7 @@
 #pragma once
 
 #include "FileMap.h"
+#include "Finance.h"
 #include <optional>
 
 using ISBN = String_Static<20>;
@@ -17,21 +18,6 @@ public:
     std::vector<Keyword> Separate();
 };
 using Quantity = unsigned long long;
-
-class Money
-{
-    unsigned long long value_ = 0;
-
-public:
-    Money() = default;
-    explicit Money(const String &str);
-    friend Myostream &operator<<(Myostream &os, const Money &rhs);
-    Money operator*(long long rhs);
-    Money &operator+=(Money rhs);
-    bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
-    bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
-};
-
 using Price = Money;
 using TotalCost = Money;
 
@@ -56,6 +42,9 @@ class BookManager
 
     // 维护用户选择书本信息。
     std::vector<std::optional<ISBN>> selected_;
+
+    FinanceLog finance_log_;
+    friend class Server;
 
 public:
     // 初始化图书管理。

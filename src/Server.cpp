@@ -163,7 +163,8 @@ void Server::Execute(const String &cmd)
         {
             if (args_[1] == _T("finance"))
             {
-                // todo: show finance
+                book_manager_.finance_log_.Check(std::nullopt);
+                return;
             }
 
             if (!user_manager_.CheckPrivilege(1))
@@ -202,6 +203,27 @@ void Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Show: Unknown argument."));
             }
+        }
+        else if (args_.size() == 3)
+        {
+            long long count;
+            for (auto &c : args_[2])
+            {
+                if (!(_T('0') <= c && c <= _T('9')))
+                {
+                    throw BookstoreError(_T("Show Finance: Invalid count."));
+                }
+            }
+            try
+            {
+                count = std::stoull(args_[2]);
+            }
+            catch (...)
+            {
+                throw BookstoreError(_T("Show Finance: Invalid count."));
+            }
+
+            book_manager_.finance_log_.Check(count);
         }
         else
         {

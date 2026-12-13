@@ -6,7 +6,7 @@ Server::Server() : user_manager_(), book_manager_()
 {
 }
 
-void Server::Execute(const String &cmd)
+bool Server::Execute(const String &cmd)
 {
     std::vector<String> args_;
     String arg;
@@ -61,14 +61,14 @@ void Server::Execute(const String &cmd)
 
     if (args_.size() == 0)
     {
-        return;
+        return false;
     }
     auto &arg0 = args_[0];
     if (arg0 == _T("quit") || arg0 == _T("exit"))
     {
         if (args_.size() == 1)
         {
-            exit(0);
+            return true;
         }
         else
         {
@@ -163,8 +163,12 @@ void Server::Execute(const String &cmd)
         {
             if (args_[1] == _T("finance"))
             {
+                if (!user_manager_.CheckPrivilege(7))
+                {
+                    throw BookstoreError(_T("Show Finance: Unauthorized."));
+                }
                 book_manager_.finance_log_.Check(std::nullopt);
-                return;
+                return false;
             }
 
             if (!user_manager_.CheckPrivilege(1))
@@ -206,6 +210,14 @@ void Server::Execute(const String &cmd)
         }
         else if (args_.size() == 3)
         {
+            if (args_[1] != _T("finance"))
+            {
+                throw BookstoreError(_T("Show: Unknown argument."));
+            }
+            if (!user_manager_.CheckPrivilege(7))
+            {
+                throw BookstoreError(_T("Show Finance: Unauthorized."));
+            }
             long long count;
             for (auto &c : args_[2])
             {
@@ -384,4 +396,5 @@ void Server::Execute(const String &cmd)
     {
         throw BookstoreError(_T("Server: Unknown argument."));
     }
+    return false;
 }

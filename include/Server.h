@@ -13,5 +13,5 @@ class Server
 public:
     Server();
 
-    void Execute(const String &cmd);
+    bool Execute(const String &cmd);
 };

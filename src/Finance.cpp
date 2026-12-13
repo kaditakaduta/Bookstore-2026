@@ -111,7 +111,7 @@ FinanceLog::~FinanceLog()
     {
         finance_log_.Delete(_T("count"), reccnt[0]);
     }
-    finance_log_.Insert(_T("count"), std::make_pair(Money(ToString(cnt_ * 100).c_str()), Money()));
+    finance_log_.Insert(_T("count"), std::make_pair(Money(ToString(cnt_).c_str()), Money()));
 }
 
 void FinanceLog::Spend(const Money &money_spent)

@@ -7,18 +7,23 @@ int main()
     Server server_;
     String cmd;
 
-    while (true)
+    while (getline(consolein, cmd))
     {
-        getline(consolein, cmd);
         consoleerr << cmd << _T("\n");
+        bool flag = false;
         try
         {
-            server_.Execute(cmd);
+            flag = server_.Execute(cmd);
         }
         catch (BookstoreError &e)
         {
             consoleout << _T("Invalid\n");
             consoleerr << _T("[ERRMSG] ") << e.message() << _T("\n");
         }
+        if (flag)
+        {
+            break;
+        }
     }
+    return 0;
 }

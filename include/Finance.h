@@ -1,5 +1,7 @@
 // Finance.h: 财务
 
+#pragma once
+
 #include "FileMap.h"
 #include <optional>
 

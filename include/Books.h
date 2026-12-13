@@ -9,7 +9,11 @@
 using ISBN = String_Static<20>;
 using BookName = String_Static<60>;
 using Author = String_Static<60>;
-using Keyword = String_Static<60>;
+class Keyword : public String_Static<60>
+{
+public:
+    Keyword(const String &str = _T(""));
+};
 
 class Keywords : public String_Static<60>
 {
@@ -17,7 +21,7 @@ public:
     Keywords(const String &str = _T(""));
     std::vector<Keyword> Separate();
 };
-using Quantity = unsigned long long;
+using Quantity = long long;
 using Price = Money;
 using TotalCost = Money;
 

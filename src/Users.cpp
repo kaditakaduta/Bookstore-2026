@@ -28,7 +28,7 @@ void UserManager::Su(UserID userid, std::optional<Password> passwd)
         throw BookstoreError(_T("Su: Password wrong."));
     }
     // 如果当前帐户权限等级高于登录帐户则可以省略密码。
-    if (!passwd.has_value() && login_stack_.back().second > std::get<2>(res[0]))
+    if (!passwd.has_value() && login_stack_.back().second <= std::get<2>(res[0]))
     {
         throw BookstoreError(_T("Su: Unauthorized."));
     }

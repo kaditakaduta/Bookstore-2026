@@ -76,6 +76,10 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
 
 void BookManager::Buy(ISBN isbn, Quantity quantity)
 {
+    if (quantity <= 0)
+    {
+        throw BookstoreError(_T("Buy: Quantity should be more than zero."));
+    }
     auto res = book_db_.Find(isbn);
     if (res.empty())
     {
@@ -112,6 +116,14 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
         throw BookstoreError(_T("Modify: Have not selected yet."));
     }
     auto oldisbn = selected_.back().value();
+    if (isbn.has_value() && oldisbn == isbn.value())
+    {
+        throw BookstoreError(_T("Modify: ISBN same."));
+    }
+    if (isbn.has_value() && !book_db_.Find(isbn.value()).empty())
+    {
+        throw BookstoreError(_T("Modify: Book of the new ISBN already exists."));
+    }
     auto info = book_db_.Find(oldisbn)[0];
     auto newinfo = info;
     if (bookname.has_value())
@@ -148,30 +160,37 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
     if (isbn.has_value())
     {
 
-        // if (!bookname.has_value())
-        // {
-        bookname_.Delete(std::get<0>(info), oldisbn);
-        bookname_.Insert(std::get<0>(newinfo), isbn.value());
-        // }
-        // if (!keywords.has_value())
-        // {
+        for (auto &i : selected_)
+        {
+            if (i == oldisbn)
+            {
+                i = isbn.value();
+            }
+        }
 
-        auto oldkeywords = std::get<2>(info).Separate();
-        for (auto &keyword : oldkeywords)
+        if (!bookname.has_value())
         {
-            keyword_.Delete(keyword, oldisbn);
+            bookname_.Delete(std::get<0>(info), oldisbn);
+            bookname_.Insert(std::get<0>(newinfo), isbn.value());
         }
-        auto newkeywords = std::get<2>(newinfo).Separate();
-        for (auto &keyword : newkeywords)
+        if (!keywords.has_value())
         {
-            keyword_.Insert(keyword, (isbn.has_value() ? isbn.value() : isbn.value()));
+            auto oldkeywords = std::get<2>(info).Separate();
+            for (auto &keyword : oldkeywords)
+            {
+                keyword_.Delete(keyword, oldisbn);
+            }
+            auto newkeywords = std::get<2>(newinfo).Separate();
+            for (auto &keyword : newkeywords)
+            {
+                keyword_.Insert(keyword, isbn.value());
+            }
         }
-        // }
-        // if (!author.has_value())
-        // {
-        author_.Delete(std::get<1>(info), oldisbn);
-        author_.Insert(std::get<1>(newinfo), isbn.value());
-        // }
+        if (!author.has_value())
+        {
+            author_.Delete(std::get<1>(info), oldisbn);
+            author_.Insert(std::get<1>(newinfo), isbn.value());
+        }
         book_db_.Insert(isbn.value(), newinfo);
         booklist_.Delete(_T("1"), oldisbn);
         booklist_.Insert(_T("1"), isbn.value());
@@ -185,6 +204,14 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
 
 void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count)
 {
+    if (quantity <= 0)
+    {
+        throw BookstoreError(_T("Import: Quantity should be more than zero."));
+    }
+    if (total_cost == Money())
+    {
+        throw BookstoreError(_T("Import: Total cost should not be zero."));
+    }
     selected_.resize(user_count);
     if (!selected_.back().has_value())
     {
@@ -216,9 +243,32 @@ std::vector<Keyword> Keywords::Separate()
     String s = value_;
     while (s.find(_T('|')) != s.npos)
     {
-        res.push_back(Keyword(s.substr(0, s.find(_T('|'))).c_str()));
+        Keyword key(s.substr(0, s.find(_T('|'))).c_str());
+        auto found = std::find(res.begin(), res.end(), key);
+        if (found != res.end() && (*found) == key)
+        {
+            throw BookstoreError(_T("Keywords: Same keywords."));
+        }
+        res.push_back(key);
         s.erase(0, s.find(_T('|')) + 1);
     }
-    res.push_back(Keyword(s.c_str()));
+    auto key(s.c_str());
+    auto found = std::find(res.begin(), res.end(), key);
+    if (found != res.end() && (*found) == key)
+    {
+        throw BookstoreError(_T("Keywords: Same keywords."));
+    }
+    res.push_back(Keyword(key));
     return res;
+}
+
+Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if ((!isprint(c)) || (c == _T('|')))
+        {
+            throw BookstoreError(_T("Keyword: Invalid character."));
+        }
+    }
 }

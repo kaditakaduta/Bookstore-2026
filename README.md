@@ -82,7 +82,9 @@
 用于：
 
 - 用户： UserID 到用户信息的映射。
-- // todo
+- 图书： ISBN 到所有图书信息的映射， BookName ， Author ， Keyword 到 ISBN 的映射，以及空白到 ISBN 的映射，用于提供 ISBN 列表。
+
+具体的映射关系在下文类设计部分有详细叙述，在此仅提供通用模板结构的介绍。
 
 文件结构如下：
 
@@ -104,7 +106,17 @@
 
 实现追加和区间信息的统计。
 
-// todo
+#### 交易日志数据库
+
+维护交易笔数到收入累加器、支出累加器的映射。
+
+#### 员工工作情况数据库
+
+维护员工的 UserID 到收入累加器、支出累加器的映射。
+
+#### 操作日志数据库
+
+考虑直接用 ASCII 文件存储信息，每一行一个操作，记录谁干了啥，结果是否成功，为何失败。
 
 ## 类、结构体设计
 
@@ -165,7 +177,7 @@ class FileMap<class KeyType, class ValueType>
 - KeyType: Key 类型。
 - ValueType: Value 类型。
 
-要求他们都需要能够比较。
+目前的实现（主要是由于哈希算法的实现）要求 Key 为 String_Static 类， Value 类型无特殊要求。
 
 公有接口说明如下：
 
@@ -195,11 +207,118 @@ std::vector<ValueType> Find(const KeyType &key)
 
 ### 图书管理类
 
-// todo
+提供图书和库存信息的管理，声明于 Books.h ，实现于 Books.cpp 。
+
+维护以下数据结构：
+
+```cpp
+    FileMap<ISBN, std::tuple<BookName, Author, Keywords, Price, TotalCost, Quantity>> book_db_;
+    FileMap<BookName, ISBN> bookname_;
+    FileMap<Author, ISBN> author_;
+    FileMap<Keyword, ISBN> keyword_;
+    FileMap<String_Static<2>, ISBN> booklist_;
+
+    std::vector<std::optional<ISBN>> selected_;
+```
+
+- book_db_ 维护 ISBN 到其他所有信息的数据库。
+- bookname_ 维护书名到 ISBN 的关系。
+- author_ 维护作者到 ISBN 的关系。
+- keyword_ 维护关键字到 ISBN 的关系。
+- booklist_ 维护 ISBN 列表。
+- selected_ 维护用户选取的书籍。
+
+以上组成完整的图书信息管理数据库。
+
+公有接口说明如下：
+
+```cpp
+BookManager();
+```
+
+初始化图书管理。
+
+```cpp
+    void Show(std::optional<ISBN> isbn = std::nullopt, std::optional<BookName> bookname = std::nullopt, std::optional<Author> author = std::nullopt, std::optional<Keyword> keyword = std::nullopt);
+```
+
+以 ISBN 字典升序依次输出满足要求的图书信息。
+
+```cpp
+    void Buy(ISBN isbn, Quantity quantity);
+```
+
+购买指定数量的指定图书（由于本系统不包括支付系统，故仅需减少库存），以浮点数输出购买图书所需的总金额。
+
+```cpp
+    void Select(ISBN isbn, int user_count);
+```
+
+以当前帐户选中指定图书（帐户登出后无需保存选中图书情况）。
+
+```cpp
+    void Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, int user_count);
+```
+
+以指令中的信息更新选中图书的信息。
+
+```cpp
+    void Import(Quantity quantity, TotalCost total_cost, int user_count);
+```
+
+以指定交易总额购入指定数量的选中图书，增加其库存数。
+
+以下是一些辅助类：
+
+#### 钱管理类
+
+以分为单位存储和处理钱，提供钱的加法、乘法、比较、构造（校验合法性）和输出。
+
+```cpp
+class Money
+{
+    unsigned long long value_ = 0;
+
+public:
+    Money() = default;
+    explicit Money(const String &str);
+    friend Myostream &operator<<(Myostream &os, const Money &rhs);
+    Money operator*(long long rhs);
+    Money &operator+=(Money rhs);
+    bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
+    bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
+};
+```
+
+#### 关键词列表类
+
+继承 String_Static<60> ，提供构造（检验合法性），提供 Separate 方法，返回关键词 vector 。
+
+```cpp
+class Keywords : public String_Static<60>
+{
+public:
+    Keywords(const String &str =_T(""));
+    std::vector<Keyword> Separate();
+};
+```
 
 ### 用户管理类
 
 提供用户信息管理和登录信息管理功能，声明于 Users.h ，实现于 Users.cpp 。
+
+维护数据结构如下：
+
+```cpp
+FileMap<UserID, std::tuple<UserName, Password, Privilege>> user_db_;
+
+std::vector<std::pair<UserID, Privilege>> login_stack_;
+```
+
+- user_db_ 维护 UserID 到用户名、密码、权限的数据库。
+- login_stack_ 维护登录栈
+
+以上组成完整的用户管理数据库。
 
 公有接口说明如下：
 
@@ -248,11 +367,25 @@ void Delete(UserID userid);
 
 删除指定帐户。
 
+```cpp
+bool CheckPrivilege(Privilege required_privilege);
+```
+
+返回当前登录用户权限是否大于等于 [required_privilege]。
+
+```cpp
+int UserCount();
+```
+
+返回当前用户栈大小，用于维护 BookManager 那边的 select 栈。
+
+### 交易日志类
+
 ### 命令处理类
 
 维护一个用户管理类和一个图书管理类，提供 Execute 接口解析命令。
 
-// todo
+进行图书管理命令相关权限验证。
 
 ## 其他补充说明
 

@@ -76,7 +76,10 @@ bool Server::Execute(const String &cmd)
         {
             arg.pop_back();
         } // 忽略残留回车符
-        args_.push_back(arg);
+        if (!arg.empty())
+        {
+            args_.push_back(arg);
+        }
     }
 
     // Part II: 命令解析

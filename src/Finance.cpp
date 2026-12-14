@@ -2,8 +2,10 @@
 
 #include "Finance.h"
 
+// 输出。
 Myostream &operator<<(Myostream &os, const Money &rhs)
 {
+    // 高位补 0
     if (rhs.value_ < 100)
     {
         os << _T("0.");
@@ -20,12 +22,15 @@ Myostream &operator<<(Myostream &os, const Money &rhs)
     return os;
 }
 
+// 字符串初始化。
 Money::Money(const String &str)
 {
+    // 太长。
     if (str.size() > 13)
     {
         throw BookstoreError(_T("Money: Too long!"));
     }
+    // 字符合法性
     for (auto &c : str)
     {
         if (!((_T('0') <= c && c <= _T('9') || c == _T('.'))))
@@ -96,6 +101,7 @@ Money Money::operator-(Money rhs)
 
 FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
 {
+    // 从 count 对应的条目中取出计数器。
     auto reccnt = finance_log_.Find(_T("count"));
     if (reccnt.empty())
     {
@@ -110,6 +116,7 @@ FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
 
 FinanceLog::~FinanceLog()
 {
+    // 写入计数器。
     auto reccnt = finance_log_.Find(_T("count"));
     if (!reccnt.empty())
     {

@@ -6,8 +6,10 @@ BookManager::BookManager() : book_db_(_T("bookdtbs.dat")), bookname_(_T("booknam
                              author_(_T("bkauthor.dat")), keyword_(_T("keywords.dat")),
                              booklist_(_T("bookisbn.dat")), selected_({std::nullopt}) {}
 
+// 查询。
 void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keyword> keyword)
 {
+    // 按 isbn 查询。
     if (isbn.has_value())
     {
         auto res = book_db_.Find(isbn.value());
@@ -27,6 +29,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
         }
         return;
     }
+    // 按书名查询。
     if (bookname.has_value())
     {
         auto isbnlist = bookname_.Find(bookname.value());
@@ -40,6 +43,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
         }
         return;
     }
+    // 按作者查询。
     if (author.has_value())
     {
         auto isbnlist = author_.Find(author.value());
@@ -53,6 +57,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
         }
         return;
     }
+    // 按关键词查询。
     if (keyword.has_value())
     {
         auto isbnlist = keyword_.Find(keyword.value());
@@ -67,6 +72,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
         return;
     }
 
+    // 取出isbn列表并查询。
     auto isbnlist = booklist_.Find(_T("1"));
     if (isbnlist.empty())
     {
@@ -79,6 +85,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
     }
 }
 
+// 购买。
 void BookManager::Buy(ISBN isbn, Quantity quantity)
 {
     if (quantity <= 0 || quantity > INT32_MAX)
@@ -102,6 +109,7 @@ void BookManager::Buy(ISBN isbn, Quantity quantity)
     finance_log_.Earn(std::get<3>(i) * quantity);
 }
 
+// 选择。
 void BookManager::Select(ISBN isbn, int user_count)
 {
     selected_.resize(user_count);
@@ -113,6 +121,7 @@ void BookManager::Select(ISBN isbn, int user_count)
     }
 }
 
+// 修改。
 void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, int user_count)
 {
     selected_.resize(user_count);
@@ -145,13 +154,15 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
     }
     if (keywords.has_value())
     {
+        // 此处需要先校验新关键词的合法性（由 Separate 完成），再操作删除！
         auto oldkeywords = std::get<2>(info).Separate();
+        std::get<2>(newinfo) = keywords.value();
+        auto newkeywords = std::get<2>(newinfo).Separate();
+
         for (auto &keyword : oldkeywords)
         {
             keyword_.Delete(keyword, oldisbn);
         }
-        std::get<2>(newinfo) = keywords.value();
-        auto newkeywords = std::get<2>(newinfo).Separate();
         for (auto &keyword : newkeywords)
         {
             keyword_.Insert(keyword, (isbn.has_value() ? isbn.value() : oldisbn));
@@ -207,6 +218,7 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
     }
 }
 
+// 进货。
 void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count)
 {
     if (quantity <= 0 || quantity > INT32_MAX)
@@ -231,6 +243,7 @@ void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count
     finance_log_.Spend(total_cost);
 }
 
+// 关键词组构造
 Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
@@ -242,6 +255,7 @@ Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
     }
 }
 
+// 分割。
 std::vector<Keyword> Keywords::Separate()
 {
     if (Strlen(value_) == 0)
@@ -279,6 +293,7 @@ std::vector<Keyword> Keywords::Separate()
     return res;
 }
 
+// 关键词构造。
 Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
@@ -290,6 +305,7 @@ Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
     }
 }
 
+// ISBN 构造。
 ISBN::ISBN(const String &str) : String_Static<20>(str.c_str())
 {
     for (auto &c : str)
@@ -301,6 +317,7 @@ ISBN::ISBN(const String &str) : String_Static<20>(str.c_str())
     }
 }
 
+// 书名构造。
 BookName::BookName(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
@@ -312,6 +329,7 @@ BookName::BookName(const String &str) : String_Static<60>(str.c_str())
     }
 }
 
+// 作者构造。
 Author::Author(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)

@@ -11,16 +11,19 @@ class ISBN : public String_Static<20>
 public:
     ISBN(const String &str = _T(""));
 };
+
 class BookName : public String_Static<60>
 {
 public:
     BookName(const String &str = _T(""));
 };
+
 class Author : public String_Static<60>
 {
 public:
     Author(const String &str = _T(""));
 };
+
 class Keyword : public String_Static<60>
 {
 public:
@@ -33,6 +36,7 @@ public:
     Keywords(const String &str = _T(""));
     std::vector<Keyword> Separate();
 };
+
 using Quantity = long long;
 using Price = Money;
 using TotalCost = Money;

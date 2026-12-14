@@ -22,6 +22,10 @@ Myostream &operator<<(Myostream &os, const Money &rhs)
 
 Money::Money(const String &str)
 {
+    if (str.size() > 13)
+    {
+        throw BookstoreError(_T("Money: Too long!"));
+    }
     for (auto &c : str)
     {
         if (!((_T('0') <= c && c <= _T('9') || c == _T('.'))))

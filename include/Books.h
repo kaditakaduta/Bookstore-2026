@@ -6,9 +6,21 @@
 #include "Finance.h"
 #include <optional>
 
-using ISBN = String_Static<20>;
-using BookName = String_Static<60>;
-using Author = String_Static<60>;
+class ISBN : public String_Static<20>
+{
+public:
+    ISBN(const String &str = _T(""));
+};
+class BookName : public String_Static<60>
+{
+public:
+    BookName(const String &str = _T(""));
+};
+class Author : public String_Static<60>
+{
+public:
+    Author(const String &str = _T(""));
+};
 class Keyword : public String_Static<60>
 {
 public:

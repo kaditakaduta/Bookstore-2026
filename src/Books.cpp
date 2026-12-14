@@ -76,7 +76,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
 
 void BookManager::Buy(ISBN isbn, Quantity quantity)
 {
-    if (quantity <= 0)
+    if (quantity <= 0 || quantity > INT32_MAX)
     {
         throw BookstoreError(_T("Buy: Quantity should be more than zero."));
     }
@@ -204,7 +204,7 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
 
 void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count)
 {
-    if (quantity <= 0)
+    if (quantity <= 0 || quantity > INT32_MAX)
     {
         throw BookstoreError(_T("Import: Quantity should be more than zero."));
     }
@@ -239,6 +239,10 @@ Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
 
 std::vector<Keyword> Keywords::Separate()
 {
+    if (Strlen(value_) == 0)
+    {
+        return {}; // If not returned here, will be treated as empty keyword!
+    }
     std::vector<Keyword> res;
     String s = value_;
     while (s.find(_T('|')) != s.npos)
@@ -249,6 +253,10 @@ std::vector<Keyword> Keywords::Separate()
         {
             throw BookstoreError(_T("Keywords: Same keywords."));
         }
+        if (Strlen(key.value_) == 0)
+        {
+            throw BookstoreError(_T("Keywords: Empty keyword."));
+        }
         res.push_back(key);
         s.erase(0, s.find(_T('|')) + 1);
     }
@@ -257,6 +265,10 @@ std::vector<Keyword> Keywords::Separate()
     if (found != res.end() && (*found) == key)
     {
         throw BookstoreError(_T("Keywords: Same keywords."));
+    }
+    if (Strlen(key) == 0)
+    {
+        throw BookstoreError(_T("Keywords: Empty keyword."));
     }
     res.push_back(Keyword(key));
     return res;
@@ -269,6 +281,39 @@ Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
         if ((!isprint(c)) || (c == _T('|')))
         {
             throw BookstoreError(_T("Keyword: Invalid character."));
+        }
+    }
+}
+
+ISBN::ISBN(const String &str) : String_Static<20>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if ((!isprint(c)))
+        {
+            throw BookstoreError(_T("ISBN: Invalid character."));
+        }
+    }
+}
+
+BookName::BookName(const String &str) : String_Static<60>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if ((!isprint(c) || c == _T('\"')))
+        {
+            throw BookstoreError(_T("BookName: Invalid character."));
+        }
+    }
+}
+
+Author::Author(const String &str) : String_Static<60>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if ((!isprint(c) || c == _T('\"')))
+        {
+            throw BookstoreError(_T("Author: Invalid character."));
         }
     }
 }

@@ -5,11 +5,11 @@
 // 初始化用户管理器
 UserManager::UserManager() : user_db_(_T("usrdatab.dat"))
 {
-    if (user_db_.Find(_T("root")).size() == 0)
+    if (user_db_.Find(UserID(_T("root"))).size() == 0)
     {
-        user_db_.Insert(_T("root"), std::make_tuple(_T("root"), _T("sjtu"), 7));
+        user_db_.Insert(UserID(_T("root")), std::make_tuple(UserName(_T("root")), Password(_T("sjtu")), 7));
     }
-    login_stack_.push_back({_T(""), 0});
+    login_stack_.push_back({UserID(_T("")), 0});
 }
 
 // {0} su [UserID] ([Password])?
@@ -153,4 +153,106 @@ bool UserManager::CheckPrivilege(Privilege required_privilege)
 int UserManager::UserCount()
 {
     return login_stack_.size();
+}
+
+UserID::UserID(const String &str) : String_Static<30>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if (!(isdigit(c) || isalpha(c) || c == _T('_')))
+        {
+            throw BookstoreError(_T("UserID: Invalid character"));
+        }
+    }
+}
+
+UserName::UserName(const String &str) : String_Static<30>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if (!(isprint(c)))
+        {
+            throw BookstoreError(_T("UserName: Invalid character"));
+        }
+    }
+}
+
+Password::Password(const String &str) : String_Static<30>(str.c_str())
+{
+    for (auto &c : str)
+    {
+        if (!(isdigit(c) || isalpha(c) || c == _T('_')))
+        {
+            throw BookstoreError(_T("UserID: Invalid character"));
+        }
+    }
+}
+
+Privilege::Privilege(int value)
+{
+    if (value == 0 || value == 1 || value == 3 || value == 7)
+    {
+        value_ = value;
+    }
+    else
+    {
+        throw BookstoreError(_T("Privilege: Invalid privilege."));
+    }
+}
+
+Privilege::Privilege(const String &str)
+{
+    if (str.size() != 1)
+    {
+        throw BookstoreError(_T("Privilege: Length not 1."));
+    }
+    for (auto &c : str)
+    {
+        if (!(isdigit(c)))
+        {
+            throw BookstoreError(_T("UserID: Invalid character"));
+        }
+    }
+    int value;
+    try
+    {
+        value = (stoll(str));
+    }
+    catch (...)
+    {
+        throw BookstoreError(_T("Privilege: Wrong."));
+    }
+    if (value == 0 || value == 1 || value == 3 || value == 7)
+    {
+        value_ = value;
+    }
+    else
+    {
+        throw BookstoreError(_T("Privilege: Invalid privilege."));
+    }
+}
+
+bool Privilege::operator!=(Privilege rhs) const
+{
+    return value_ != rhs.value_;
+}
+
+bool Privilege::operator<=(Privilege rhs) const
+{
+    return value_ <= rhs.value_;
+}
+
+bool Privilege::operator<(Privilege rhs) const
+{
+    return value_ < rhs.value_;
+}
+
+bool Privilege::operator>=(Privilege rhs) const
+{
+    return value_ >= rhs.value_;
+}
+
+bool Privilege::operator==(Privilege rhs) const
+{
+    return value_ == rhs.value_;
 }

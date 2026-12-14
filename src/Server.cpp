@@ -83,7 +83,7 @@ bool Server::Execute(const String &cmd)
         }
         else if (args_.size() == 3)
         {
-            user_manager_.Su(UserID(args_[1].c_str()), UserID(args_[2].c_str()));
+            user_manager_.Su(UserID(args_[1].c_str()), Password(args_[2].c_str()));
         }
         else
         {
@@ -131,7 +131,8 @@ bool Server::Execute(const String &cmd)
     {
         if (args_.size() == 5)
         {
-            user_manager_.Useradd(UserID(args_[1].c_str()), Password(args_[2].c_str()), Privilege(stoi(args_[3])), UserName(args_[4].c_str()));
+
+            user_manager_.Useradd(UserID(args_[1].c_str()), Password(args_[2].c_str()), Privilege(args_[3]), UserName(args_[4].c_str()));
         }
         else
         {
@@ -177,6 +178,10 @@ bool Server::Execute(const String &cmd)
             }
             if (args_[1].substr(0, 6) == _T("-ISBN="))
             {
+                if (args_[1].substr(6).empty())
+                {
+                    throw BookstoreError(_T("Show: ISBN empty."));
+                }
                 book_manager_.Show(ISBN(args_[1].substr(6).c_str()));
             }
             else if (args_[1].substr(0, 7) == _T("-name=\""))
@@ -184,6 +189,10 @@ bool Server::Execute(const String &cmd)
                 if (args_[1].back() != _T('\"'))
                 {
                     throw BookstoreError(_T("Server: Something behind right quote mark."));
+                }
+                if (args_[1].substr(7, args_[1].size() - 8).empty())
+                {
+                    throw BookstoreError(_T("Show: BookName empty."));
                 }
                 book_manager_.Show(std::nullopt, BookName(args_[1].substr(7, args_[1].size() - 8).c_str()));
             }
@@ -193,6 +202,10 @@ bool Server::Execute(const String &cmd)
                 {
                     throw BookstoreError(_T("Server: Something behind right quote mark."));
                 }
+                if (args_[1].substr(9, args_[1].size() - 10).empty())
+                {
+                    throw BookstoreError(_T("Show: Author empty."));
+                }
                 book_manager_.Show(std::nullopt, std::nullopt, Author(args_[1].substr(9, args_[1].size() - 10).c_str()));
             }
             else if (args_[1].substr(0, 10) == _T("-keyword=\""))
@@ -200,6 +213,10 @@ bool Server::Execute(const String &cmd)
                 if (args_[1].back() != _T('\"'))
                 {
                     throw BookstoreError(_T("Server: Something behind right quote mark."));
+                }
+                if (args_[1].substr(10, args_[1].size() - 11).empty())
+                {
+                    throw BookstoreError(_T("Show: keywords empty."));
                 }
                 book_manager_.Show(std::nullopt, std::nullopt, std::nullopt, Keyword(args_[1].substr(10, args_[1].size() - 11).c_str()));
             }
@@ -219,6 +236,10 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Show Finance: Unauthorized."));
             }
             long long count;
+            if (args_[2].size() > 10)
+            {
+                throw BookstoreError(_T("Show Finance: count too long."));
+            }
             for (auto &c : args_[2])
             {
                 if (!(_T('0') <= c && c <= _T('9')))
@@ -251,6 +272,13 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Buy: Unauthorized."));
             }
             Quantity q;
+            for (auto &c : args_[2])
+            {
+                if (!isdigit(c))
+                {
+                    throw BookstoreError("Quantity: Invalid character.");
+                }
+            }
             try
             {
                 q = std::stoull(args_[2]);
@@ -273,6 +301,10 @@ bool Server::Execute(const String &cmd)
             if (!user_manager_.CheckPrivilege(3))
             {
                 throw BookstoreError(_T("Select: Unauthorized."));
+            }
+            if (args_[1].empty())
+            {
+                throw BookstoreError(_T("Select: ISBN empty."));
             }
             book_manager_.Select(ISBN(args_[1].c_str()), user_manager_.UserCount());
         }
@@ -304,6 +336,10 @@ bool Server::Execute(const String &cmd)
                     {
                         throw BookstoreError(_T("Modify: Multiple same arguments."));
                     }
+                    if (args_[i].substr(6).empty())
+                    {
+                        throw BookstoreError(_T("Modify: ISBN empty."));
+                    }
                     isbn = ISBN(args_[i].substr(6).c_str());
                 }
                 else if (args_[i].substr(0, 7) == _T("-name=\""))
@@ -315,6 +351,10 @@ bool Server::Execute(const String &cmd)
                     if (args_[i].back() != _T('\"'))
                     {
                         throw BookstoreError(_T("Server: Something behind right quote mark."));
+                    }
+                    if (args_[i].substr(7, args_[i].size() - 8).empty())
+                    {
+                        throw BookstoreError(_T("Modify: BookName empty."));
                     }
                     bookname = BookName(args_[i].substr(7, args_[i].size() - 8).c_str());
                 }
@@ -328,6 +368,10 @@ bool Server::Execute(const String &cmd)
                     {
                         throw BookstoreError(_T("Server: Something behind right quote mark."));
                     }
+                    if (args_[i].substr(9, args_[i].size() - 10).empty())
+                    {
+                        throw BookstoreError(_T("Modify: Author empty."));
+                    }
                     author = Author(args_[i].substr(9, args_[i].size() - 10).c_str());
                 }
                 else if (args_[i].substr(0, 10) == _T("-keyword=\""))
@@ -340,6 +384,10 @@ bool Server::Execute(const String &cmd)
                     {
                         throw BookstoreError(_T("Server: Something behind right quote mark."));
                     }
+                    if (args_[i].substr(10, args_[i].size() - 11).empty())
+                    {
+                        throw BookstoreError(_T("Modify: keywords empty."));
+                    }
                     keywords = Keywords(args_[i].substr(10, args_[i].size() - 11).c_str());
                 }
                 else if (args_[i].substr(0, 7) == _T("-price="))
@@ -347,6 +395,10 @@ bool Server::Execute(const String &cmd)
                     if (price.has_value())
                     {
                         throw BookstoreError(_T("Modify: Multiple same arguments."));
+                    }
+                    if ((args_[i].substr(7)).empty())
+                    {
+                        throw BookstoreError(_T("Modify: Price empty."));
                     }
                     price = Price((args_[i].substr(7)));
                 }
@@ -371,6 +423,13 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Import: Unauthorized."));
             }
             Quantity q;
+            for (auto &c : args_[1])
+            {
+                if (!isdigit(c))
+                {
+                    throw BookstoreError("Quantity: Invalid character.");
+                }
+            }
             try
             {
                 q = std::stoull(args_[1]);

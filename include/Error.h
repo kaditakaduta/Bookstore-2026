@@ -1,5 +1,7 @@
 // Error.h: 异常
 
+#pragma once
+
 #include <stdexcept>
 #include "WideChar.h"
 

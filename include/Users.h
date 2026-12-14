@@ -5,10 +5,35 @@
 #include "FileMap.h"
 #include <optional>
 
-using UserID = String_Static<30>;
-using UserName = String_Static<30>;
-using Password = String_Static<30>;
-using Privilege = int;
+class UserID : public String_Static<30>
+{
+public:
+    UserID(const String &str = _T(""));
+};
+
+class UserName : public String_Static<30>
+{
+public:
+    UserName(const String &str = _T(""));
+};
+class Password : public String_Static<30>
+{
+public:
+    Password(const String &str = _T(""));
+};
+class Privilege
+{
+    int value_;
+
+public:
+    Privilege(int value = 0);
+    Privilege(const String &str);
+    bool operator!=(Privilege rhs) const;
+    bool operator<=(Privilege rhs) const;
+    bool operator<(Privilege rhs) const;
+    bool operator>=(Privilege rhs) const;
+    bool operator==(Privilege rhs) const;
+};
 
 class UserManager
 {

@@ -2,19 +2,24 @@
 
 #include "Server.h"
 
-Server::Server() : user_manager_(), book_manager_()
-{
-}
+// 初始化命令处理类。
+Server::Server() : user_manager_(), book_manager_() {}
 
+// 执行命令 [cmd] 。
 bool Server::Execute(const String &cmd)
 {
+    // 命令参数表
     std::vector<String> args_;
-    String arg;
-    bool quote_flag = false;
+
+    // Part I: 分词。
+
+    String arg;              // 当前处理参数
+    bool quote_flag = false; // 是否处于引号（arg吸收空格）
     for (auto &c : cmd)
     {
         if (quote_flag)
         {
+            // 引号状态终止
             if (c == _T('\"'))
             {
                 quote_flag = false;
@@ -31,6 +36,7 @@ bool Server::Execute(const String &cmd)
         {
             if (c == _T('\"'))
             {
+                // 务必检查该引号是否来自语法而非参数实际内容！
                 if (arg == _T("-name=") || arg == _T("-author=") || arg == _T("-keyword="))
                 {
                     arg += c;
@@ -41,6 +47,7 @@ bool Server::Execute(const String &cmd)
                     arg += c;
                 }
             }
+            // 处理空格带来的分词
             else if (c == _T(' '))
             {
                 if (!arg.empty())
@@ -56,21 +63,34 @@ bool Server::Execute(const String &cmd)
         }
     }
 
+    // 检查闭合引号
     if (quote_flag)
     {
         throw BookstoreError(_T("Server: Quote mark not closed."));
     }
 
+    // 处理最后一个参数
     if (!arg.empty())
     {
+        if (arg.back() == _T('\r'))
+        {
+            arg.pop_back();
+        } // 忽略残留回车符
         args_.push_back(arg);
     }
 
+    // Part II: 命令解析
+
+    // 空行
     if (args_.size() == 0)
     {
         return false;
     }
+
+    // 按首个命令解析
     auto &arg0 = args_[0];
+
+    // 退出。
     if (arg0 == _T("quit") || arg0 == _T("exit"))
     {
         if (args_.size() == 1)
@@ -82,6 +102,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 切换用户。
     else if (arg0 == _T("su"))
     {
         if (args_.size() == 2)
@@ -97,17 +118,20 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 登出。
     else if (arg0 == _T("logout"))
     {
         if (args_.size() == 1)
         {
             user_manager_.Logout();
+            book_manager_.selected_.resize(user_manager_.UserCount()); // 同步选择栈，思考是不是有更优雅的写法。
         }
         else
         {
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 注册。
     else if (arg0 == _T("register"))
     {
         if (args_.size() == 4)
@@ -119,6 +143,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 修改密码。
     else if (arg0 == _T("passwd"))
     {
         if (args_.size() == 3)
@@ -134,11 +159,11 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 添加用户。
     else if (arg0 == _T("useradd"))
     {
         if (args_.size() == 5)
         {
-
             user_manager_.Useradd(UserID(args_[1].c_str()), Password(args_[2].c_str()), Privilege(args_[3]), UserName(args_[4].c_str()));
         }
         else
@@ -146,6 +171,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 删除用户。
     else if (arg0 == _T("delete"))
     {
         if (args_.size() == 2)
@@ -157,6 +183,8 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+
+    // 查询书籍。
     else if (arg0 == _T("show"))
     {
         if (args_.size() == 1)
@@ -169,6 +197,7 @@ bool Server::Execute(const String &cmd)
         }
         else if (args_.size() == 2)
         {
+            // 显示财务日志 (1)。
             if (args_[1] == _T("finance"))
             {
                 if (!user_manager_.CheckPrivilege(7))
@@ -234,6 +263,7 @@ bool Server::Execute(const String &cmd)
         }
         else if (args_.size() == 3)
         {
+            // 显示财务日志 (2)。
             if (args_[1] != _T("finance"))
             {
                 throw BookstoreError(_T("Show: Unknown argument."));
@@ -262,7 +292,6 @@ bool Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Show Finance: Invalid count."));
             }
-
             book_manager_.finance_log_.Check(count);
         }
         else
@@ -270,6 +299,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 购买。
     else if (arg0 == _T("buy"))
     {
         if (args_.size() == 3)
@@ -286,6 +316,10 @@ bool Server::Execute(const String &cmd)
                     throw BookstoreError("Quantity: Invalid character.");
                 }
             }
+            if (args_[2].size() > 10)
+            {
+                throw BookstoreError("Quantity: Too long.");
+            }
             try
             {
                 q = std::stoull(args_[2]);
@@ -301,6 +335,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 选择。
     else if (arg0 == _T("select"))
     {
         if (args_.size() == 2)
@@ -320,6 +355,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 修改。
     else if (arg0 == _T("modify"))
     {
         if (args_.size() > 1 && args_.size() < 7)
@@ -421,6 +457,7 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // 进货。
     else if (arg0 == _T("import"))
     {
         if (args_.size() == 3)
@@ -430,6 +467,10 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Import: Unauthorized."));
             }
             Quantity q;
+            if (args_[1].size() > 10)
+            {
+                throw BookstoreError(_T("Import: Quantity too long."));
+            }
             for (auto &c : args_[1])
             {
                 if (!isdigit(c))
@@ -452,9 +493,11 @@ bool Server::Execute(const String &cmd)
             throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
+    // todo: 日志。
     else if (arg0 == _T("log"))
     {
     }
+    // todo: 报表。
     else if (arg0 == _T("report"))
     {
     }

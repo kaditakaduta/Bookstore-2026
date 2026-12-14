@@ -222,7 +222,7 @@ Privilege::Privilege(const String &str)
     {
         throw BookstoreError(_T("Privilege: Wrong."));
     }
-    if (value == 0 || value == 1 || value == 3 || value == 7)
+    if (value == 1 || value == 3 || value == 7)
     {
         value_ = value;
     }

@@ -68,6 +68,11 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
     }
 
     auto isbnlist = booklist_.Find(_T("1"));
+    if (isbnlist.empty())
+    {
+        consoleout << _T("\n");
+        return;
+    }
     for (auto &isbn : isbnlist)
     {
         Show(isbn);

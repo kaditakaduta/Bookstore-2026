@@ -54,7 +54,7 @@ class BookManager
     FileMap<Keyword, ISBN> keyword_;
 
     // 维护 ISBN 列表（应该有更体面的做法，todo）
-    FileMap<String_Static<2>, ISBN> booklist_;
+    FileMap<String_Static<2>, ISBN, 1> booklist_;
 
     // 维护用户选择书本信息。
     std::vector<std::optional<ISBN>> selected_;

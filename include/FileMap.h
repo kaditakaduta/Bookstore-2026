@@ -12,17 +12,17 @@
 #include "StringStatic.h"
 
 // Map [KeyType] to [ValueMap] using a file. (Template)
-template <typename KeyType, typename ValueType>
+template <typename KeyType, typename ValueType, int TableCount = 128>
 class FileMap
 {
     std::fstream file_;   // the filestream.
     using FilePtr = long; // the offset in filestream.
 
     // Constants.
-    static constexpr int TABLE_COUNT = 128;         // The count of hash tables.
-    static constexpr int INDEX_PER_TABLE_MAX = 512; // The max size of an index table.
-    static constexpr int BLOCK_MAX_SIZE = 256;      // The max size of a block.
-    static constexpr int SEPARATE_BOUNDARY = 16;    // The boundary of separating blocks.
+    static constexpr int TABLE_COUNT = TableCount;   // The count of hash tables.
+    static constexpr int INDEX_PER_TABLE_MAX = 1024; // The max size of an index table.
+    static constexpr int BLOCK_MAX_SIZE = 1024;      // The max size of a block.
+    static constexpr int SEPARATE_BOUNDARY = 32;     // The boundary of separating blocks.
 
     // The structure of an index table.
     struct Index_Static
@@ -83,8 +83,8 @@ public:
 
 // 以下是实现
 
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::ReadIndex()
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::ReadIndex()
 {
     // start of the file.
     file_.seekg(0);
@@ -106,8 +106,8 @@ void FileMap<KeyType, ValueType>::ReadIndex()
     }
 }
 
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::WriteIndex()
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::WriteIndex()
 {
     // start of the file.
     file_.seekp(0);
@@ -130,8 +130,8 @@ void FileMap<KeyType, ValueType>::WriteIndex()
     }
 }
 
-template <typename KeyType, typename ValueType>
-typename FileMap<KeyType, ValueType>::Block_Static FileMap<KeyType, ValueType>::ReadBlock(FilePtr p)
+template <typename KeyType, typename ValueType, int TableCount>
+typename FileMap<KeyType, ValueType, TableCount>::Block_Static FileMap<KeyType, ValueType, TableCount>::ReadBlock(FilePtr p)
 {
     // goto the beginning of the block.
     file_.seekg(p);
@@ -142,8 +142,8 @@ typename FileMap<KeyType, ValueType>::Block_Static FileMap<KeyType, ValueType>::
     return b;
 }
 
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::WriteBlock(const Block_Static &block, FilePtr p)
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::WriteBlock(const Block_Static &block, FilePtr p)
 {
     // goto the beginning of the block.
     if (block.size_ > BLOCK_MAX_SIZE)
@@ -156,8 +156,8 @@ void FileMap<KeyType, ValueType>::WriteBlock(const Block_Static &block, FilePtr 
     file_.write(reinterpret_cast<const char *>(block.entries_), sizeof(std::pair<KeyType, ValueType>) * block.size_);
 }
 
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::Initialize()
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::Initialize()
 {
     // create space for the index of tables.
     char zero = 0;
@@ -165,16 +165,16 @@ void FileMap<KeyType, ValueType>::Initialize()
     file_.write(&zero, 1);
 }
 
-template <typename KeyType, typename ValueType>
-typename FileMap<KeyType, ValueType>::FilePtr FileMap<KeyType, ValueType>::GetFileEnd()
+template <typename KeyType, typename ValueType, int TableCount>
+typename FileMap<KeyType, ValueType, TableCount>::FilePtr FileMap<KeyType, ValueType, TableCount>::GetFileEnd()
 {
     // get where the end of the file is.
     file_.seekp(0, std::ios::end);
     return static_cast<FilePtr>(file_.tellp());
 }
 
-template <typename KeyType, typename ValueType>
-typename FileMap<KeyType, ValueType>::FilePtr FileMap<KeyType, ValueType>::AllocateBlock()
+template <typename KeyType, typename ValueType, int TableCount>
+typename FileMap<KeyType, ValueType, TableCount>::FilePtr FileMap<KeyType, ValueType, TableCount>::AllocateBlock()
 {
     FilePtr off = GetFileEnd();
     // create space for a new Block_Static.
@@ -184,8 +184,8 @@ typename FileMap<KeyType, ValueType>::FilePtr FileMap<KeyType, ValueType>::Alloc
     return off;
 }
 
-template <typename KeyType, typename ValueType>
-FileMap<KeyType, ValueType>::FileMap(const String &name)
+template <typename KeyType, typename ValueType, int TableCount>
+FileMap<KeyType, ValueType, TableCount>::FileMap(const String &name)
 {
     std::filesystem::path path(name); // require C++ 17, support std::string and std::wstring.
     // try to open.
@@ -203,8 +203,8 @@ FileMap<KeyType, ValueType>::FileMap(const String &name)
     ReadIndex();
 }
 
-template <typename KeyType, typename ValueType>
-FileMap<KeyType, ValueType>::~FileMap()
+template <typename KeyType, typename ValueType, int TableCount>
+FileMap<KeyType, ValueType, TableCount>::~FileMap()
 {
     // write the index and close.
     WriteIndex();
@@ -212,8 +212,8 @@ FileMap<KeyType, ValueType>::~FileMap()
 }
 
 // the insert function.
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::Insert(const KeyType &key, ValueType value)
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::Insert(const KeyType &key, ValueType value)
 {
     // pick the matching table using hash.
     auto &index_ = tables_[HashKey(key)];
@@ -326,8 +326,8 @@ void FileMap<KeyType, ValueType>::Insert(const KeyType &key, ValueType value)
 }
 
 // the delete function.
-template <typename KeyType, typename ValueType>
-void FileMap<KeyType, ValueType>::Delete(const KeyType &key, ValueType value)
+template <typename KeyType, typename ValueType, int TableCount>
+void FileMap<KeyType, ValueType, TableCount>::Delete(const KeyType &key, ValueType value)
 {
     // pick the matching table using hash.
     auto &index_ = tables_[HashKey(key)];
@@ -406,8 +406,8 @@ void FileMap<KeyType, ValueType>::Delete(const KeyType &key, ValueType value)
 }
 
 // the find function.
-template <typename KeyType, typename ValueType>
-std::vector<ValueType> FileMap<KeyType, ValueType>::Find(const KeyType &key)
+template <typename KeyType, typename ValueType, int TableCount>
+std::vector<ValueType> FileMap<KeyType, ValueType, TableCount>::Find(const KeyType &key)
 {
     std::vector<ValueType> res;
     res.reserve(BLOCK_MAX_SIZE / 4);
@@ -456,8 +456,8 @@ std::vector<ValueType> FileMap<KeyType, ValueType>::Find(const KeyType &key)
 }
 
 // the hash function. (try to use FNV-1a, ref: https://blog.csdn.net/jiayanhui2877/article/details/12090575)
-template <typename KeyType, typename ValueType>
-int FileMap<KeyType, ValueType>::HashKey(const KeyType &key)
+template <typename KeyType, typename ValueType, int TableCount>
+int FileMap<KeyType, ValueType, TableCount>::HashKey(const KeyType &key)
 {
     unsigned int h = 2166136261u;
     for (int i = 0; i < Strlen(key.value_); ++i)

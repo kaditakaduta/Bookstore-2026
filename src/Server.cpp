@@ -31,8 +31,15 @@ bool Server::Execute(const String &cmd)
         {
             if (c == _T('\"'))
             {
-                arg += c;
-                quote_flag = true;
+                if (arg == _T("-name=") || arg == _T("-author=") || arg == _T("-keyword="))
+                {
+                    arg += c;
+                    quote_flag = true;
+                }
+                else
+                {
+                    arg += c;
+                }
             }
             else if (c == _T(' '))
             {

@@ -48,11 +48,11 @@ Money::Money(const String &str)
         else
         {
             value_ = std::stoull(str.substr(0, i)) * 100;
-            if (str.size() == i + 2)
+            if (str.size() == i + 2 && str[i + 1] != _T('.'))
             {
                 value_ += std::stoull(str.substr(i + 1, 1)) * 10;
             }
-            else if (str.size() == i + 3)
+            else if (str.size() == i + 3 && str[i + 1] != _T('.') && str[i + 2] != _T('.'))
             {
                 value_ += std::stoull(str.substr(i + 1, 2));
             }

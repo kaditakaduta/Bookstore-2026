@@ -124,97 +124,98 @@ void BookManager::Select(ISBN isbn, int user_count)
 // 修改。
 void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, int user_count)
 {
+    // 1. 先校验。
     selected_.resize(user_count);
     if (!selected_.back().has_value())
     {
         throw BookstoreError(_T("Modify: Have not selected yet."));
     }
-    auto oldisbn = selected_.back().value();
-    if (isbn.has_value() && oldisbn == isbn.value())
+
+    auto oldisbn = selected_.back().value(); // 老ISBN
+
+    if (isbn.has_value())
     {
-        throw BookstoreError(_T("Modify: ISBN same."));
+        if (oldisbn == isbn.value())
+        {
+            throw BookstoreError(_T("Modify: ISBN same."));
+        }
+        if (!book_db_.Find(isbn.value()).empty())
+        {
+            throw BookstoreError(_T("Modify: Book of the new ISBN already exists."));
+        }
     }
-    if (isbn.has_value() && !book_db_.Find(isbn.value()).empty())
+
+    // 其余的都在构造中完成了校验，只有Keywords必须单独调用separate()。
+    if (keywords.has_value())
     {
-        throw BookstoreError(_T("Modify: Book of the new ISBN already exists."));
+        keywords.value().Separate();
     }
-    auto info = book_db_.Find(oldisbn)[0];
-    auto newinfo = info;
+
+    // 2. 更新信息。
+
+    auto info = book_db_.Find(oldisbn)[0]; // 老信息
+    auto newinfo = info;                   // 新信息
+
     if (bookname.has_value())
     {
-        bookname_.Delete(std::get<0>(info), oldisbn);
         std::get<0>(newinfo) = bookname.value();
-        bookname_.Insert(std::get<0>(newinfo), (isbn.has_value() ? isbn.value() : oldisbn));
     }
     if (author.has_value())
     {
-        author_.Delete(std::get<1>(info), oldisbn);
         std::get<1>(newinfo) = author.value();
-        author_.Insert(std::get<1>(newinfo), (isbn.has_value() ? isbn.value() : oldisbn));
     }
     if (keywords.has_value())
     {
-        // 此处需要先校验新关键词的合法性（由 Separate 完成），再操作删除！
-        auto oldkeywords = std::get<2>(info).Separate();
         std::get<2>(newinfo) = keywords.value();
-        auto newkeywords = std::get<2>(newinfo).Separate();
-
-        for (auto &keyword : oldkeywords)
-        {
-            keyword_.Delete(keyword, oldisbn);
-        }
-        for (auto &keyword : newkeywords)
-        {
-            keyword_.Insert(keyword, (isbn.has_value() ? isbn.value() : oldisbn));
-        }
     }
     if (price.has_value())
     {
         std::get<3>(newinfo) = price.value();
     }
-    book_db_.Delete(oldisbn, info);
-    if (isbn.has_value())
+    auto newisbn = isbn.has_value() ? isbn.value() : oldisbn; // 新ISBN
+    bool isbn_changed = isbn.has_value();
+
+    // 3. 更新索引。
+    if (bookname.has_value() || isbn_changed)
     {
-
-        for (auto &i : selected_)
-        {
-            if (i == oldisbn)
-            {
-                i = isbn.value();
-            }
-        }
-
-        if (!bookname.has_value())
-        {
-            bookname_.Delete(std::get<0>(info), oldisbn);
-            bookname_.Insert(std::get<0>(newinfo), isbn.value());
-        }
-        if (!keywords.has_value())
-        {
-            auto oldkeywords = std::get<2>(info).Separate();
-            for (auto &keyword : oldkeywords)
-            {
-                keyword_.Delete(keyword, oldisbn);
-            }
-            auto newkeywords = std::get<2>(newinfo).Separate();
-            for (auto &keyword : newkeywords)
-            {
-                keyword_.Insert(keyword, isbn.value());
-            }
-        }
-        if (!author.has_value())
-        {
-            author_.Delete(std::get<1>(info), oldisbn);
-            author_.Insert(std::get<1>(newinfo), isbn.value());
-        }
-        book_db_.Insert(isbn.value(), newinfo);
-        booklist_.Delete(_T("1"), oldisbn);
-        booklist_.Insert(_T("1"), isbn.value());
-        selected_.back() = isbn.value();
+        bookname_.Delete(std::get<0>(info), oldisbn);
+        bookname_.Insert(std::get<0>(newinfo), newisbn);
     }
-    else
+    if (author.has_value() || isbn_changed)
     {
-        book_db_.Insert(oldisbn, newinfo);
+        author_.Delete(std::get<1>(info), oldisbn);
+        author_.Insert(std::get<1>(newinfo), newisbn);
+    }
+    if (keywords.has_value() || isbn_changed)
+    {
+        auto oldkw = std::get<2>(info).Separate();
+        auto newkw = std::get<2>(newinfo).Separate();
+        for (auto &k : oldkw)
+        {
+            keyword_.Delete(k, oldisbn);
+        }
+        for (auto &k : newkw)
+        {
+            keyword_.Insert(k, newisbn);
+        }
+    }
+
+    // 4. 更新数据。
+    book_db_.Delete(oldisbn, info);
+    book_db_.Insert(newisbn, newinfo);
+
+    // 5. 同步 isbnlist 和 selected_栈。
+    if (isbn_changed)
+    {
+        booklist_.Delete(_T("1"), oldisbn);
+        booklist_.Insert(_T("1"), newisbn);
+        for (auto &sel : selected_) // 当前层的 back 也会在此被改为 newisbn
+        {
+            if (sel == oldisbn)
+            {
+                sel = newisbn;
+            }
+        }
     }
 }
 

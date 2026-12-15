@@ -9,7 +9,6 @@ int main()
 
     while (getline(consolein, cmd))
     {
-        consoleerr << cmd << _T("\n");
         bool flag = false;
         try
         {
@@ -18,7 +17,6 @@ int main()
         catch (BookstoreError &e)
         {
             consoleout << _T("Invalid\n");
-            consoleerr << _T("[ERRMSG] ") << e.message() << _T("\n");
         }
         if (flag)
         {

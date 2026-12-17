@@ -15,13 +15,18 @@ bool Server::Execute(const String &cmd)
 
     String arg;              // 当前处理参数
     bool quote_flag = false; // 是否处于引号（arg吸收空格）
-    for (auto &c : cmd)
+    for (int i = 0; i < cmd.size(); ++i)
     {
+        auto &c = cmd[i];
         if (quote_flag)
         {
             // 引号状态终止
             if (c == _T('\"'))
             {
+                if (i + 1 < cmd.size() && cmd[i + 1] != _T(' '))
+                {
+                    throw BookstoreError(_T("Server: No space between two \"-\" args."));
+                }
                 quote_flag = false;
                 arg += c;
                 args_.push_back(arg);

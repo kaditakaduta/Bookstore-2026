@@ -63,7 +63,7 @@ class BookManager
     // 维护用户选择书本信息。
     std::vector<std::optional<ISBN>> selected_;
 
-    FinanceLog finance_log_;
+    FinanceRec finance_rec_;
     friend class Server;
 
 public:
@@ -74,7 +74,7 @@ public:
     void Show(std::optional<ISBN> isbn = std::nullopt, std::optional<BookName> bookname = std::nullopt, std::optional<Author> author = std::nullopt, std::optional<Keyword> keyword = std::nullopt);
 
     // 购买 [quantity] 本图书。
-    void Buy(ISBN isbn, Quantity quantity);
+    Money Buy(ISBN isbn, Quantity quantity);
 
     // 选中图书。
     void Select(ISBN isbn, int user_count);
@@ -84,4 +84,6 @@ public:
 
     // 进货。
     void Import(Quantity quantity, TotalCost total_cost, int user_count);
+
+    std::optional<ISBN> GetNowSelected();
 };

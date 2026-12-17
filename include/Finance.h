@@ -30,20 +30,20 @@ public:
 };
 
 // 财务日志。
-class FinanceLog
+class FinanceRec
 {
     // 财务日志文件类。
-    FileMap<String_Static<15>, std::pair<Money, Money>> finance_log_;
+    FileMap<String_Static<15>, std::pair<Money, Money>> finance_rec_;
 
     // 当前财务记录数。
     long long cnt_;
 
 public:
     // 初始化。
-    FinanceLog();
+    FinanceRec();
 
     // 关闭文件。
-    ~FinanceLog();
+    ~FinanceRec();
 
     // 记录一笔支出。
     void Spend(const Money &money_spent);

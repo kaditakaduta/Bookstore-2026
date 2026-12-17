@@ -99,13 +99,13 @@ Money Money::operator-(Money rhs)
     return res;
 }
 
-FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
+FinanceRec::FinanceRec() : finance_rec_(_T("finncrec.dat"))
 {
     // 从 count 对应的条目中取出计数器。
-    auto reccnt = finance_log_.Find(_T("count"));
+    auto reccnt = finance_rec_.Find(_T("count"));
     if (reccnt.empty())
     {
-        finance_log_.Insert(_T("0"), std::make_pair(Money(_T("0")), Money(_T("0"))));
+        finance_rec_.Insert(_T("0"), std::make_pair(Money(_T("0")), Money(_T("0"))));
         cnt_ = 0;
     }
     else
@@ -114,36 +114,36 @@ FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
     }
 }
 
-FinanceLog::~FinanceLog()
+FinanceRec::~FinanceRec()
 {
     // 写入计数器。
-    auto reccnt = finance_log_.Find(_T("count"));
+    auto reccnt = finance_rec_.Find(_T("count"));
     if (!reccnt.empty())
     {
-        finance_log_.Delete(_T("count"), reccnt[0]);
+        finance_rec_.Delete(_T("count"), reccnt[0]);
     }
-    finance_log_.Insert(_T("count"), std::make_pair(Money(ToString(cnt_).c_str()), Money()));
+    finance_rec_.Insert(_T("count"), std::make_pair(Money(ToString(cnt_).c_str()), Money()));
 }
 
-void FinanceLog::Spend(const Money &money_spent)
+void FinanceRec::Spend(const Money &money_spent)
 {
-    auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+    auto now = finance_rec_.Find(ToString(cnt_).c_str())[0];
     ++cnt_;
-    finance_log_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first, now.second + money_spent));
+    finance_rec_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first, now.second + money_spent));
 }
 
-void FinanceLog::Earn(const Money &money_earned)
+void FinanceRec::Earn(const Money &money_earned)
 {
-    auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+    auto now = finance_rec_.Find(ToString(cnt_).c_str())[0];
     ++cnt_;
-    finance_log_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first + money_earned, now.second));
+    finance_rec_.Insert(ToString(cnt_).c_str(), std::make_pair(now.first + money_earned, now.second));
 }
 
-void FinanceLog::Check(std::optional<long long> count)
+void FinanceRec::Check(std::optional<long long> count)
 {
     if (!count.has_value())
     {
-        auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+        auto now = finance_rec_.Find(ToString(cnt_).c_str())[0];
         consoleout << _T("+ ") << now.first << _T(" - ") << now.second << _T("\n");
         return;
     }
@@ -157,8 +157,8 @@ void FinanceLog::Check(std::optional<long long> count)
     }
     else
     {
-        auto his = finance_log_.Find(ToString(cnt_ - count.value()).c_str())[0];
-        auto now = finance_log_.Find(ToString(cnt_).c_str())[0];
+        auto his = finance_rec_.Find(ToString(cnt_ - count.value()).c_str())[0];
+        auto now = finance_rec_.Find(ToString(cnt_).c_str())[0];
         consoleout << _T("+ ") << now.first - his.first << _T(" - ") << now.second - his.second << _T("\n");
     }
 }

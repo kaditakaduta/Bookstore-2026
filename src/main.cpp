@@ -16,6 +16,7 @@ int main()
         }
         catch (BookstoreError &e)
         {
+            server_.WriteLogErr(e.message());
             consoleout << _T("Invalid\n");
         }
         if (flag)

@@ -5,6 +5,8 @@
 #include "FileMap.h"
 #include <optional>
 
+class EmployeeLog;
+
 class UserID : public String_Static<30>
 {
 public:
@@ -44,9 +46,11 @@ class UserManager
     // 登录栈
     std::vector<std::pair<UserID, Privilege>> login_stack_;
 
+    EmployeeLog *elog_;
+
 public:
     // 初始化用户管理器
-    UserManager();
+    UserManager(EmployeeLog *elog);
 
     // {0} su [UserID] ([Password])?
     // 使登录帐户变为已登录状态，当前帐户变为该帐户。
@@ -77,4 +81,7 @@ public:
 
     // 获取当前用户栈大小。
     int UserCount();
+
+    // 获取当前用户 ID 。
+    UserID GetNowUserID();
 };

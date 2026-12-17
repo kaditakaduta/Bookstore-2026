@@ -86,7 +86,7 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
 }
 
 // 购买。
-void BookManager::Buy(ISBN isbn, Quantity quantity)
+Money BookManager::Buy(ISBN isbn, Quantity quantity)
 {
     if (quantity <= 0 || quantity > INT32_MAX)
     {
@@ -106,7 +106,8 @@ void BookManager::Buy(ISBN isbn, Quantity quantity)
     consoleout << std::get<3>(i) * quantity << _T("\n");
     book_db_.Delete(isbn, res[0]);
     book_db_.Insert(isbn, i);
-    finance_log_.Earn(std::get<3>(i) * quantity);
+    finance_rec_.Earn(std::get<3>(i) * quantity);
+    return std::get<3>(i) * quantity;
 }
 
 // 选择。
@@ -241,7 +242,12 @@ void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count
     std::get<5>(info) += quantity;
     std::get<4>(info) += total_cost;
     book_db_.Insert(isbn, info);
-    finance_log_.Spend(total_cost);
+    finance_rec_.Spend(total_cost);
+}
+
+std::optional<ISBN> BookManager::GetNowSelected()
+{
+    return selected_.back();
 }
 
 // 关键词组构造
@@ -299,7 +305,7 @@ Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
     {
-        if ((!isprint(c)) || (c == _T('|')))
+        if ((!isprint(c)) || (c == _T('|')) || (c == _T('\"')))
         {
             throw BookstoreError(_T("Keyword: Invalid character."));
         }

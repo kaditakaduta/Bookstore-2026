@@ -23,6 +23,7 @@ using Char = wchar_t;
 #define Myostream std::wostream
 #define ToString std::to_wstring
 #define _T(x) L##x
+#define Myfstream std::wfstream
 
 #else
 
@@ -38,5 +39,6 @@ using Char = char;
 #define _T(x) x
 #define Myostream std::ostream
 #define ToString std::to_string
+#define Myfstream std::fstream
 
 #endif // USE_WIDE_CHAR

@@ -1,9 +1,10 @@
 // Users.cpp: 用户管理类 实现文件
 
 #include "Users.h"
+#include "Log.h"
 
 // 初始化用户管理器
-UserManager::UserManager() : user_db_(_T("usrdatab.dat"))
+UserManager::UserManager(EmployeeLog *elog) : user_db_(_T("usrdatab.dat")), elog_(elog)
 {
     if (user_db_.Find(UserID(_T("root"))).size() == 0)
     {
@@ -115,6 +116,10 @@ void UserManager::Useradd(UserID userid, Password passwd, Privilege privilege, U
         throw BookstoreError(_T("Useradd: Userid already used."));
     }
     user_db_.Insert(userid, std::make_tuple(username, passwd, privilege));
+    if (privilege == 3)
+    {
+        elog_->AddEmployee(userid);
+    }
 }
 
 // {7} delete [UserID]
@@ -139,7 +144,10 @@ void UserManager::Delete(UserID userid)
             throw BookstoreError(_T("Delete: UserID still logged in."));
         }
     }
-
+    if (std::get<2>(res[0]) == 3)
+    {
+        elog_->DeleteEmployee(userid);
+    }
     user_db_.Delete(userid, res[0]);
 }
 
@@ -153,6 +161,11 @@ bool UserManager::CheckPrivilege(Privilege required_privilege)
 int UserManager::UserCount()
 {
     return login_stack_.size();
+}
+
+UserID UserManager::GetNowUserID()
+{
+    return login_stack_.back().first;
 }
 
 UserID::UserID(const String &str) : String_Static<30>(str.c_str())

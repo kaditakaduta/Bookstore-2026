@@ -3,11 +3,13 @@
 #include "Server.h"
 
 // 初始化命令处理类。
-Server::Server() : user_manager_(), book_manager_() {}
+Server::Server() : elog_(), user_manager_(&elog_), book_manager_(), log_(_T("bkstolog.txt")), flog_() {}
 
 // 执行命令 [cmd] 。
 bool Server::Execute(const String &cmd)
 {
+    log_.InsertCmd(user_manager_.GetNowUserID(), cmd);
+
     // 命令参数表
     std::vector<String> args_;
 
@@ -212,7 +214,7 @@ bool Server::Execute(const String &cmd)
                 {
                     throw BookstoreError(_T("Show Finance: Unauthorized."));
                 }
-                book_manager_.finance_log_.Check(std::nullopt);
+                book_manager_.finance_rec_.Check(std::nullopt);
                 return false;
             }
 
@@ -300,7 +302,7 @@ bool Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Show Finance: Invalid count."));
             }
-            book_manager_.finance_log_.Check(count);
+            book_manager_.finance_rec_.Check(count);
         }
         else
         {
@@ -336,7 +338,8 @@ bool Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Buy: Quantity wrong."));
             }
-            book_manager_.Buy(ISBN(args_[1].c_str()), q);
+            auto earned = book_manager_.Buy(ISBN(args_[1].c_str()), q);
+            flog_.Earn(earned, user_manager_.GetNowUserID(), ISBN(args_[1].c_str()), q);
         }
         else
         {
@@ -495,6 +498,7 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Buy: Quantity wrong."));
             }
             book_manager_.Import(q, TotalCost((args_[2])), user_manager_.UserCount());
+            flog_.Spend(TotalCost((args_[2])), user_manager_.GetNowUserID(), book_manager_.GetNowSelected().value(), q);
         }
         else
         {
@@ -504,14 +508,53 @@ bool Server::Execute(const String &cmd)
     // todo: 日志。
     else if (arg0 == _T("log"))
     {
+        if (args_.size() != 1)
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
+        if (!user_manager_.CheckPrivilege(7))
+        {
+            throw BookstoreError(_T("Log: Unauthorized."));
+        }
+        log_.print();
     }
     // todo: 报表。
     else if (arg0 == _T("report"))
     {
+        if (args_.size() != 2)
+        {
+            throw BookstoreError(_T("Server: Args count wrong!"));
+        }
+        if (!user_manager_.CheckPrivilege(7))
+        {
+            throw BookstoreError(_T("Report: Unauthorized."));
+        }
+        if (args_[1] == _T("finance"))
+        {
+            flog_.Check();
+        }
+        else if (args_[1] == _T("employee"))
+        {
+            elog_.Show();
+        }
+        else
+        {
+            throw BookstoreError(_T("Server: Unknown argument."));
+        }
     }
     else
     {
         throw BookstoreError(_T("Server: Unknown argument."));
     }
+
+    if (user_manager_.CheckPrivilege(3) && user_manager_.GetNowUserID() != UserID(_T("root")))
+    {
+        elog_.Insert(user_manager_.GetNowUserID(), cmd);
+    }
     return false;
+}
+
+void Server::WriteLogErr(const String &err)
+{
+    log_.InsertErr(err);
 }

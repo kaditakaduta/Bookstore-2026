@@ -260,6 +260,7 @@ Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
             throw BookstoreError(_T("Keywords: Invalid character."));
         }
     }
+    Separate();
 }
 
 // 分割。

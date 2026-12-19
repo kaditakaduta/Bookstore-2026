@@ -68,8 +68,12 @@ Money::Money(const String &str)
     }
 }
 
-Money Money::operator*(long long rhs)
+Money Money::operator*(unsigned long long rhs)
 {
+    if (value_ > INT64_MAX / rhs)
+    {
+        abort();
+    }
     Money res = (*this);
     res.value_ *= rhs;
     return res;
@@ -77,6 +81,10 @@ Money Money::operator*(long long rhs)
 
 Money &Money::operator+=(Money rhs)
 {
+    if (value_ > INT64_MAX - rhs.value_)
+    {
+        abort();
+    }
     value_ += rhs.value_;
     return (*this);
 }

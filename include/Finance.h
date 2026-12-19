@@ -19,7 +19,7 @@ public:
     // 输出，保留两位小数。
     friend Myostream &operator<<(Myostream &os, const Money &rhs);
     // 运算符。
-    Money operator*(long long rhs);
+    Money operator*(unsigned long long rhs);
     Money &operator+=(Money rhs);
     Money operator+(Money rhs);
     Money operator-(Money rhs);

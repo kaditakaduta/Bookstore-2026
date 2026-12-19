@@ -172,7 +172,7 @@ UserID::UserID(const String &str) : String_Static<30>(str.c_str())
 {
     for (auto &c : str)
     {
-        if (!(isdigit(c) || isalpha(c) || c == _T('_')))
+        if (!((_T('0') <= c && c <= _T('9')) || (_T('a') <= c && c <= _T('z') || (_T('A') <= c && c <= _T('Z'))) || c == _T('_')))
         {
             throw BookstoreError(_T("UserID: Invalid character"));
         }
@@ -181,22 +181,15 @@ UserID::UserID(const String &str) : String_Static<30>(str.c_str())
 
 UserName::UserName(const String &str) : String_Static<30>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if (!(isprint(c)))
-        {
-            throw BookstoreError(_T("UserName: Invalid character"));
-        }
-    }
 }
 
 Password::Password(const String &str) : String_Static<30>(str.c_str())
 {
     for (auto &c : str)
     {
-        if (!(isdigit(c) || isalpha(c) || c == _T('_')))
+        if (!((_T('0') <= c && c <= _T('9')) || (_T('a') <= c && c <= _T('z') || (_T('A') <= c && c <= _T('Z'))) || c == _T('_')))
         {
-            throw BookstoreError(_T("UserID: Invalid character"));
+            throw BookstoreError(_T("Password: Invalid character"));
         }
     }
 }
@@ -221,7 +214,7 @@ Privilege::Privilege(const String &str)
     }
     for (auto &c : str)
     {
-        if (!(isdigit(c)))
+        if (!((_T('0') <= c && c <= _T('9'))))
         {
             throw BookstoreError(_T("UserID: Invalid character"));
         }

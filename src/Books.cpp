@@ -255,7 +255,7 @@ Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
     {
-        if (!isprint(c) || c == _T('\"'))
+        if (c == _T('\"'))
         {
             throw BookstoreError(_T("Keywords: Invalid character."));
         }
@@ -305,7 +305,7 @@ Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
     {
-        if ((!isprint(c)) || (c == _T('|')) || (c == _T('\"')))
+        if ((c == _T('|')) || (c == _T('\"')))
         {
             throw BookstoreError(_T("Keyword: Invalid character."));
         }
@@ -315,13 +315,6 @@ Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
 // ISBN 构造。
 ISBN::ISBN(const String &str) : String_Static<20>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if ((!isprint(c)))
-        {
-            throw BookstoreError(_T("ISBN: Invalid character."));
-        }
-    }
 }
 
 // 书名构造。
@@ -329,7 +322,7 @@ BookName::BookName(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
     {
-        if ((!isprint(c) || c == _T('\"')))
+        if ((c == _T('\"')))
         {
             throw BookstoreError(_T("BookName: Invalid character."));
         }
@@ -341,7 +334,7 @@ Author::Author(const String &str) : String_Static<60>(str.c_str())
 {
     for (auto &c : str)
     {
-        if ((!isprint(c) || c == _T('\"')))
+        if ((c == _T('\"')))
         {
             throw BookstoreError(_T("Author: Invalid character."));
         }

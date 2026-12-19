@@ -10,6 +10,16 @@ bool Server::Execute(const String &cmd)
 {
     log_.InsertCmd(user_manager_.GetNowUserID(), cmd);
 
+    // Part O: 检查字符集。
+    for (auto c : cmd)
+    {
+        c = static_cast<unsigned char>(c);
+        if (c < 32 || c > 126)
+        {
+            throw BookstoreError(_T("Server: Invalid character."));
+        }
+    }
+
     // 命令参数表
     std::vector<String> args_;
 
@@ -215,6 +225,7 @@ bool Server::Execute(const String &cmd)
                     throw BookstoreError(_T("Show Finance: Unauthorized."));
                 }
                 book_manager_.finance_rec_.Check(std::nullopt);
+                elog_.Insert(user_manager_.GetNowUserID(), cmd);
                 return false;
             }
 
@@ -302,6 +313,10 @@ bool Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Show Finance: Invalid count."));
             }
+            if (count > INT32_MAX)
+            {
+                throw BookstoreError(_T("Show Finance: Count too big."));
+            }
             book_manager_.finance_rec_.Check(count);
         }
         else
@@ -321,7 +336,7 @@ bool Server::Execute(const String &cmd)
             Quantity q;
             for (auto &c : args_[2])
             {
-                if (!isdigit(c))
+                if (!(_T('0') <= c && c <= _T('9')))
                 {
                     throw BookstoreError("Quantity: Invalid character.");
                 }
@@ -484,7 +499,7 @@ bool Server::Execute(const String &cmd)
             }
             for (auto &c : args_[1])
             {
-                if (!isdigit(c))
+                if (!(_T('0') <= c && c <= _T('9')))
                 {
                     throw BookstoreError("Quantity: Invalid character.");
                 }

@@ -6,11 +6,16 @@
 #include <optional>
 
 class Money;
+
 namespace std
 {
+    // 转换为窄字符串。
     std::string to_string(const Money &rhs);
+
+    // 转换为宽字符串。
     std::wstring to_wstring(const Money &rhs);
 };
+
 // 钱管理类。
 class Money
 {
@@ -20,12 +25,17 @@ class Money
 public:
     // 默认初始化为 0
     Money() = default;
+
     // 字符串初始化，带检查。
     explicit Money(const String &str);
-    // 输出，保留两位小数。
+
+    // 转换为窄/宽字符串。
     friend std::string std::to_string(const Money &rhs);
     friend std::wstring std::to_wstring(const Money &rhs);
+
+    // 输出，保留两位小数。
     friend Myostream &operator<<(Myostream &os, const Money &rhs);
+
     // 运算符。
     Money operator*(unsigned long long rhs);
     Money &operator+=(Money rhs);
@@ -33,7 +43,8 @@ public:
     Money operator-(Money rhs);
     bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
     bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
-    // 留给count的接口。
+
+    // 返回value_，留给count的接口。
     explicit operator unsigned long long() { return value_; };
 };
 

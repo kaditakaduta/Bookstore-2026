@@ -7,6 +7,7 @@
 #include <iostream>
 #include <cstring>
 
+// 切换此条来切换宽/窄字符。
 #define USE_WIDE_CHAR
 
 #ifdef USE_WIDE_CHAR

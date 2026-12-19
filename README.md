@@ -36,44 +36,69 @@
     Users.cpp        用户管理类
 ```
 
+使用 CMake 构建（C++ 17），生成的可执行文件为 `./build/code`，构建命令 `cmake -B build && cmake --build build`。
+
 ## 功能设计
 
-书店系统分以下模块：用户模块，图书模块、日志模块、命令响应模块、数据管理模块。
+书店系统分以下模块：用户模块，图书模块、日志模块、命令响应模块、文件映射表模块。
 
 ### 用户模块
 
-- 注册：输入用户名、密码、权限等级，检查用户名占用，若不占用则写入用户数据库。
-- 登录：输入用户名、密码，读取用户数据库验证密码，密码正确则允许切换用户。
-- 修改密码：输入用户名、原密码，读取用户数据库验证密码，通过则，写入新密码。
-- 用户创建：输入用户名、密码、权限等级，检查用户名占用，若不占用则写入用户数据库。（销售人员）
+- 注册：输入用户 ID、密码、用户名，检查用户 ID 占用，权限等级固定为 1，写入用户数据库。
+- 登录：输入用户 ID、密码，读取用户数据库验证密码，密码正确则允许切换用户；若当前权限高于目标用户则不可省略密码。
+- 修改密码：输入用户 ID、原密码，读取用户数据库验证密码，通过则写入新密码；权限为 7 时可省略原密码。
+- 用户创建：输入用户 ID、密码、权限等级、用户名，检查用户 ID 占用，权限等级不得高于当前用户，创建成功且权限为 3 时登记为员工。
+- 删除用户：输入用户 ID，需权限 7，且该用户未登录。
+- 登出：撤销最近一次成功执行的 su。
 
 ### 图书模块
 
-- 查询：输入 ISBN 号、作者名字、关键字、书名中的任意组合，读取图书数据库，输出查询结果，包括 ISBN 号、作者名字、关键字、书名、库存量、单价。（顾客）
-- 购买：输入 ISBN 号、购买数量，读取图书数据库验证存货，修改库存量。（顾客）
-- 进货：输入 ISBN 号、进货数量、进货价格，读取图书数据库验证存货，修改库存量。（销售人员）
-- 信息录入：输入 ISBN 号、作者名字、关键字、书名、定价的所有信息，读取图书数据库，校验并写入信息。（销售人员）
-- 信息修改：输入 ISBN 号，以及作者名字、关键字、书名、定价的部分信息，读取图书数据库，校验并写入信息。（销售人员）
+- 查询：输入 ISBN 号、作者名字、关键字、书名中的任意组合，读取图书数据库，输出查询结果，包括 ISBN 号、作者名字、关键字、书名、库存量、单价。
+- 购买：输入 ISBN 号、购买数量，读取图书数据库验证存货，修改库存量并输出应付金额。
+- 选中：输入 ISBN 号，选中该图书供后续修改与进货使用；若该 ISBN 不存在则先创建空记录。
+- 进货：输入进货数量、进货总额，对当前选中的图书增加库存并记录支出。
+- 信息录入：通过选中一个新 ISBN 后执行信息修改完成图书录入。
+- 信息修改：输入 ISBN 号，以及作者名字、关键字、书名、定价的部分信息，读取图书数据库，校验并写入信息。
 
 ### 日志模块
 
-- 写入：将某一次操作的用户名、操作信息写入日志。（系统）
-- 查询采购信息：读取与分析日志数据库，按照采购顺序输出采购图书的 ISBN 号、数量、单价等（店长）
-- 查询销售情况：读取与分析日志数据库，按照销售顺序输出售出图书的 ISBN 号、数量、单价等（店长）
-- 查询盈利信息：输入查询时间，读取与分析日志数据库，输出该段时间的收入，支出以及利润（店长）
-- 查询各员工的工作情况报告：输入员工用户名，读取与分析日志数据库，按操作顺序输出每次操作类型及其对象（店长）
-- 查询系统整体工作日志：输出整体日志（店长）
+- 写入：将某一次操作的用户名、操作信息写入日志；权限为 3 的用户操作经校验后记入员工日志。
+- 查询采购与销售情况：读取与分析财务日志数据库，按 ISBN 输出采购金额/数量、销售金额/数量、利润及剩余库存。
+- 查询盈利信息：输入查询笔数 count，读取与分析交易记录数据库，输出最近 count 笔的收入、支出；count 缺省时查询全部。
+- 查询各员工的工作情况报告：读取与分析员工日志数据库，按操作顺序输出每位员工成功执行的操作。
+- 查询系统整体工作日志：输出整体操作日志。
 
 ### 命令响应模块
 
 - 输入：处理命令行输入，分词，校验用户权限，并转接各个其他模块。
-- 登录：调用用户模块，切换当前登录用户。
+- 登录：调用用户模块，切换当前登录用户；切换图书模块书籍选中表。
+- 退出：quit / exit，结束程序运行。
 
-### 数据管理模块
+支持的命令如下（方括号表示必填参数，圆括号表示可选参数）：
 
-- 写入：向文件写入新数据。（系统）
-- 查询：输入字段，按字段查询，返回对应信息。（系统）
-- 修改：查询，并改变信息。（系统）
+|命令|格式|权限|
+|:-:|:-:|:-:|
+|退出|quit / exit|0|
+|登录|su [UserID] ([Password])?|0|
+|登出|logout|1|
+|注册|register [UserID] [Password] [Username]|0|
+|修改密码|passwd [UserID] ([CurrentPassword])? [NewPassword]|1|
+|创建用户|useradd [UserID] [Password] [Privilege] [Username]|3|
+|删除用户|delete [UserID]|7|
+|查询图书|show (-ISBN=\| -name="..." \| -author="..." \| -keyword="...")?|1|
+|查询财务|show finance ([count])?|7|
+|购买|buy [ISBN] [Quantity]|1|
+|选中|select [ISBN]|3|
+|修改图书|modify [-ISBN=...] [-name="..."] [-author="..."] [-keyword="..."] [-price=...]|3|
+|进货|import [Quantity] [TotalCost]|3|
+|整体日志|log|7|
+|报表|report (finance \| employee)|7|
+
+### 文件映射表模块
+
+- 写入：向文件写入新数据。
+- 查询：输入字段，按字段查询，返回对应信息。
+- 修改：查询，并改变信息。
 
 ## 数据库设计
 
@@ -97,43 +122,49 @@
 
 用文字叙述：
 
-- 查询数据库，由哈希分成 TABLE_COUNT 个表。
-- 表，由 INDEX_PER_TABLE_MAX 个索引组成。
+- 查询数据库，由哈希分成 TABLE_COUNT 个表（模板参数 TableCount ，默认 128）。
+- 表，由 INDEX_PER_TABLE_MAX 个索引组成（默认 512）。
 - 索引，记录每个块的第一个 Key 以及在文件中的偏移量，按 Key 递增顺序有序。
 - 索引区，按顺序存下 TABLE_COUNT 个表，空间按 INDEX_PER_TABLE_MAX 算，然而存储时并不对齐，只需要按顺序写即可。
-- 块，包含 BLOCK_MAX_SIZE 对 (Key, Value) 对，按先 Key 递增后 Value 递增顺序有序。
+- 块，包含 BLOCK_MAX_SIZE 对 (Key, Value) 对（默认 256），按先 Key 递增后 Value 递增顺序有序。
 - 块区，按 BLOCK_MAX_SIZE 分配空间并对齐。
+- 块满时分裂为两块，尽量把相同 Key 留在同一块，分裂位置受 SEPARATE_BOUNDARY（默认 16）约束。
 
 ### 日志数据库
 
 实现追加和区间信息的统计。
 
-#### 交易日志数据库
+#### 交易记录数据库
 
 维护交易笔数到收入累加器、支出累加器的映射。
 
 #### 员工工作情况数据库
 
-维护员工的 UserID 到收入累加器、支出累加器的映射。
+维护员工的 UserID 到其成功操作记录的映射，以及员工列表（记录是否已删除）。
+
+#### 财务日志数据库
+
+维护 ISBN 到采购金额、采购数量、销售金额、销售数量的映射，提供按 ISBN 的利润统计。
 
 #### 操作日志数据库
 
-考虑直接用 ASCII 文件存储信息，每一行一个操作，记录谁干了啥，结果是否成功，为何失败。
+用文本文件存储信息，每一行一个操作，记录谁干了啥；如果发生错误，记录错误信息。
 
 ## 类、结构体设计
 
 ### 异常类
 
-继承 std::runtime_error ，提供异常处理，声明于 Error.h ，实现于 Error.cpp 。
+继承 std::runtime_error ，提供异常处理，声明于 Error.h ，实现于 Error.cpp 。异常类型为 BookstoreError ，携带字符串错误信息。
 
 ### 定长字符串类（模板类）
 
-提供可比较的定长字符串，模板类提供于 String.h 。
+提供可比较的定长字符串，模板类提供于 StringStatic.h 。
 
 模板参数说明如下：
 
 ```cpp
-class String_Static<unsigned int length>
+template <unsigned int length>
+class String_Static
 ```
 
 - length: 长度，必须为正数。
@@ -156,13 +187,13 @@ String_Static()
 String_Static(const Char *cstring)
 ```
 
-从 C 字符串构造；若 Strlen(cstring) > length，抛出 "String_Static overflow!"；否则 Strcpy 复制。
+从 C 字符串构造；若 cstring 为空指针，抛出 "String_Static: unknown error."；若 Strlen(cstring) > length，抛出 "String_Static overflow!"；否则 Strcpy 复制。
 
 ```cpp
 bool operator==(const String_Static& a, const String_Static& b)
 ```
 
-等 6 个比较运算符重载。用 Strcmp 实现。
+等 6 个比较运算符重载（<, <=, >, >=, ==, !=）。用 Strcmp 实现，另提供 operator<< 输出。
 
 ### 查询数据库类（模板类）
 
@@ -173,11 +204,13 @@ bool operator==(const String_Static& a, const String_Static& b)
 模板参数说明如下：
 
 ```cpp
-class FileMap<class KeyType, class ValueType>
+template <typename KeyType, typename ValueType, int TableCount = 128>
+class FileMap
 ```
 
 - KeyType: Key 类型。
 - ValueType: Value 类型。
+- TableCount: 哈希分表数量，默认 128。
 
 目前的实现（主要是由于哈希算法的实现）要求 Key 为 String_Static 类， Value 类型无特殊要求。
 
@@ -188,6 +221,12 @@ explicit FileMap(const String &name)
 ```
 
 打开或创建数据库文件。文件不存在时创建并初始化索引预留区；存在时读取索引。
+
+```cpp
+~FileMap()
+```
+
+析构时写回索引并关闭文件。
 
 ```cpp
 void Insert(const KeyType &key, ValueType value) 
@@ -218,9 +257,11 @@ std::vector<ValueType> Find(const KeyType &key)
     FileMap<BookName, ISBN> bookname_;
     FileMap<Author, ISBN> author_;
     FileMap<Keyword, ISBN> keyword_;
-    FileMap<String_Static<2>, ISBN> booklist_;
+    FileMap<String_Static<2>, ISBN, 1> booklist_;
 
     std::vector<std::optional<ISBN>> selected_;
+
+    FinanceRec finance_rec_;
 ```
 
 - book_db_ 维护 ISBN 到其他所有信息的数据库。
@@ -229,6 +270,7 @@ std::vector<ValueType> Find(const KeyType &key)
 - keyword_ 维护关键字到 ISBN 的关系。
 - booklist_ 维护 ISBN 列表。
 - selected_ 维护用户选取的书籍。
+- finance_rec_ 维护交易的累计收入与支出，供 show finance 查询。
 
 以上组成完整的图书信息管理数据库。
 
@@ -247,67 +289,118 @@ BookManager();
 以 ISBN 字典升序依次输出满足要求的图书信息。
 
 ```cpp
-    void Buy(ISBN isbn, Quantity quantity);
+    Money Buy(ISBN isbn, Quantity quantity);
 ```
 
-购买指定数量的指定图书（由于本系统不包括支付系统，故仅需减少库存），以浮点数输出购买图书所需的总金额。
+购买指定数量的指定图书（由于本系统不包括支付系统，故仅需减少库存），输出并返回购买图书所需的总金额，同时累加收入到 finance_rec_ 。
 
 ```cpp
     void Select(ISBN isbn, int user_count);
 ```
 
-以当前帐户选中指定图书（帐户登出后无需保存选中图书情况）。
+以当前帐户选中指定图书（帐户登出后无需保存选中图书情况）；若该 ISBN 尚未录入，则创建空记录并加入 ISBN 列表。
 
 ```cpp
     void Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, int user_count);
 ```
 
-以指令中的信息更新选中图书的信息。
+以指令中的信息更新选中图书的信息，并同步更新各索引。
 
 ```cpp
     void Import(Quantity quantity, TotalCost total_cost, int user_count);
 ```
 
-以指定交易总额购入指定数量的选中图书，增加其库存数。
+以指定交易总额购入指定数量的选中图书，增加其库存数，并记录支出。
+
+```cpp
+    std::optional<ISBN> GetNowSelected();
+```
+
+返回当前选中的 ISBN ，供进货时记录财务日志使用。
 
 以下是一些辅助类：
 
-#### 钱管理类
+- ISBN 类：继承 String_Static<20> ，表示图书的 ISBN 号，无额外字符校验。
+- 书名类、作者类、关键词类：均继承 String_Static<60> ；构造时校验不得含双引号、且关键词不得含 `|` 。
+- 用户 ID 类、用户名类、密码类：均继承 String_Static<30> ；其中用户 ID 与密码构造时仅允许字母、数字及下划线，用户名无额外校验。
+- 权限类：封装权限等级，仅允许 0（游客）、1（顾客）、3（销售人员）、7（店长），其中字符串构造不接受 0 。提供 6 个比较运算符。
+- 关键词列表类：继承 String_Static<60> ，提供构造（检验合法性），提供 Separate 方法，返回关键词 vector 。
 
-以分为单位存储和处理钱，提供钱的加法、乘法、减法、比较、构造（校验合法性）和输出等。
+### 钱管理类
 
-声明于 Finance.h ，实现于 Finance.cpp。同时被财务日志使用。
+以分为单位存储和处理钱，声明于 Finance.h ，实现于 Finance.cpp 。同时被财务记录使用。
 
-```cpp
-class Money
-{
-    unsigned long long value_ = 0;
-
-public:
-    Money() = default;
-    explicit Money(const String &str);
-    friend Myostream &operator<<(Myostream &os, const Money &rhs);
-    Money operator*(long long rhs);
-    Money &operator+=(Money rhs);
-    Money operator+(Money rhs);
-    Money operator-(Money rhs);
-    bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
-    bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
-};
-```
-
-#### 关键词列表类
-
-继承 String_Static<60> ，提供构造（检验合法性），提供 Separate 方法，返回关键词 vector 。
+维护数据结构如下：
 
 ```cpp
-class Keywords : public String_Static<60>
-{
-public:
-    Keywords(const String &str =_T(""));
-    std::vector<Keyword> Separate();
-};
+unsigned long long value_ = 0;
 ```
+
+- value_ 以分为单位保存金额，避免浮点误差。
+
+公有接口说明如下：
+
+```cpp
+Money() = default;
+```
+
+默认构造，金额初始化为 0 。
+
+```cpp
+explicit Money(const String &str);
+```
+
+从字符串构造（如 "12.34"），校验长度与字符集，最多两位小数。
+
+```cpp
+friend std::string std::to_string(const Money &rhs);
+friend std::wstring std::to_wstring(const Money &rhs);
+```
+
+转换为窄/宽字符串，保留两位小数。
+
+```cpp
+friend Myostream &operator<<(Myostream &os, const Money &rhs);
+```
+
+输出到流，保留两位小数。
+
+```cpp
+Money operator*(unsigned long long rhs);
+```
+
+乘以一个非负整数倍率，溢出时终止程序。
+
+```cpp
+Money &operator+=(Money rhs);
+```
+
+累加另一个金额，原地修改，溢出时终止程序。
+
+```cpp
+Money operator+(Money rhs);
+```
+
+返回两个金额之和。
+
+```cpp
+Money operator-(Money rhs);
+```
+
+返回两个金额之差；若结果为负则抛出异常。
+
+```cpp
+bool operator<(const Money &rhs) const { return value_ < rhs.value_; }
+bool operator==(const Money &rhs) const { return value_ == rhs.value_; }
+```
+
+金额的大小比较与相等判断。
+
+```cpp
+explicit operator unsigned long long() { return value_; }
+```
+
+显式转换为无符号整数，用于交易笔数计数。
 
 ### 用户管理类
 
@@ -319,22 +412,25 @@ public:
 FileMap<UserID, std::tuple<UserName, Password, Privilege>> user_db_;
 
 std::vector<std::pair<UserID, Privilege>> login_stack_;
+
+EmployeeLog *elog_;
 ```
 
 - user_db_ 维护 UserID 到用户名、密码、权限的数据库。
 - login_stack_ 维护登录栈
+- elog_ 指向员工日志，权限为 3 的用户创建、删除及操作时登记。
 
 以上组成完整的用户管理数据库。
 
 公有接口说明如下：
 
 ```cpp
-UserManager();
+UserManager(EmployeeLog *elog);
 ```
 
-初始化用户管理器。
+初始化用户管理器，并关联员工日志。
 
-- 若找不到 root 用户，说明没有初始化过数据库，则创建一个 UserID 和 UserName 为 root ， Password 为 sjtu 的用户。
+- 若找不到 root 用户，说明没有初始化过数据库，则创建一个 UserID 和 UserName 为 root ， Password 为 sjtu ，权限为 7 的用户。
 - 往登录栈中放入一个 UserID 为空，权限为 0 的游客。
 
 ```cpp
@@ -385,21 +481,33 @@ int UserCount();
 
 返回当前用户栈大小，用于维护 BookManager 那边的 select 栈。
 
-### 交易日志类
+```cpp
+UserID GetNowUserID();
+```
+
+返回当前登录用户的 UserID ，用于写操作日志。
+
+### 财务记录类
 
 记录交易的编号和累计收入、支出。声明于 Finance.h ，实现于 Finance.cpp 。
 
 ```cpp
-class FinanceLog;
+class FinanceRec;
 ```
 
 公有接口说明如下：
 
 ```cpp
-    FinanceLog();
+    FinanceRec();
 ```
 
 初始化财务日志。
+
+```cpp
+    ~FinanceRec();
+```
+
+析构时写回当前交易笔数。
 
 ```cpp
     void Spend(const Money &money_spent);
@@ -417,13 +525,143 @@ class FinanceLog;
     void Check(std::optional<long long> count);
 ```
 
-查询最近 count 笔的收支。
+查询最近 count 笔的收支；count 缺省时查询全部。
+
+### 操作日志类
+
+以文本文件记录每条命令的操作者与内容，并提供整体日志输出。声明于 Log.h ，实现于 Log.cpp 。
+
+维护数据结构如下：
+
+```cpp
+Myfstream file_;
+```
+
+- file_ 为日志文件流，追加写入 `bkstolog.txt` 。
+
+公有接口说明如下：
+
+```cpp
+Log(const String &name);
+```
+
+按文件名打开或创建日志文件；文件不存在时创建并写入初始化标记，每次启动均追加一条 Started 记录。
+
+```cpp
+~Log();
+```
+
+关闭日志文件。
+
+```cpp
+void InsertCmd(const UserID &userid, const String &cmd);
+```
+
+写入一条操作记录，包含操作者 UserID 与命令内容；游客（UserID 为空）记为 `<guest>` 。
+
+```cpp
+void InsertErr(const String &err);
+```
+
+写入一条错误信息。
+
+```cpp
+void print();
+```
+
+从文件开头逐行输出整体日志。
+
+### 员工工作日志类
+
+按 UserID 维护员工成功执行的操作记录（每条最多 200 字符）及员工列表。声明于 Log.h ，实现于 Log.cpp 。
+
+维护数据结构如下：
+
+```cpp
+FileMap<UserID, String_Static<200>> employeelog_;
+FileMap<String_Static<2>, std::pair<UserID, bool>, 1> employeelst_;
+```
+
+- employeelog_ 维护员工 UserID 到其成功操作记录（单条最多 200 字符）的映射。
+- employeelst_ 维护员工列表，bool 表示是否仍在职（删除后置为 false ，记录保留）。
+
+公有接口说明如下：
+
+```cpp
+EmployeeLog();
+```
+
+初始化员工日志，打开相应数据文件。
+
+```cpp
+void AddEmployee(const UserID &userid);
+```
+
+登记一名在职员工。
+
+```cpp
+void DeleteEmployee(const UserID &userid);
+```
+
+将员工标记为已删除。
+
+```cpp
+void Insert(const UserID &userid, const String &cmd);
+```
+
+记录该员工一条成功执行的操作，命令超过 200 字符的部分被截断。
+
+```cpp
+void Show();
+```
+
+按员工输出姓名、在职状态、操作次数及所有成功操作记录。
+
+### 财务日志类
+
+按 ISBN 维护采购金额、采购数量、销售金额、销售数量，提供按 ISBN 的财务报告。声明于 Log.h ，实现于 Log.cpp 。
+
+维护数据结构如下：
+
+```cpp
+FileMap<ISBN, std::tuple<Money, Quantity, Money, Quantity>> finance_log_;
+FileMap<String_Static<2>, ISBN, 1> isbnlist_;
+```
+
+- finance_log_ 维护 ISBN 到（采购金额、采购数量、销售金额、销售数量）的映射。
+- isbnlist_ 维护出现过财务记录的 ISBN 列表。
+
+公有接口说明如下：
+
+```cpp
+FinanceLog();
+```
+
+初始化财务日志，打开相应数据文件。
+
+```cpp
+void Spend(const ISBN &isbn, const Money &money_spent, const Quantity &quantity);
+```
+
+记录一笔进货支出，累加该 ISBN 的采购金额与采购数量。
+
+```cpp
+void Earn(const ISBN &isbn, const Money &money_earned, const Quantity &quantity);
+```
+
+记录一笔销售收入，累加该 ISBN 的销售金额与销售数量。
+
+```cpp
+void Check();
+```
+
+按 ISBN 输出财务报告，包括采购金额/数量、销售金额/数量、利润及剩余库存。
 
 ### 命令处理类
 
-维护一个用户管理类和一个图书管理类，提供 Execute 接口解析命令。
+维护一个用户管理类、一个图书管理类和三个日志类（操作日志、员工日志、财务日志），提供 Execute 接口解析命令，WriteLogErr 接口记录错误信息。
 
-进行图书管理命令相关权限验证。
+除用户相关命令以外，权限验证在命令处理类完成，支持的命令见命令响应模块。
 
 ## 其他补充说明
 

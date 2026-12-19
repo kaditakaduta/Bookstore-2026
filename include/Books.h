@@ -6,39 +6,51 @@
 #include "Finance.h"
 #include <optional>
 
+// ISBN 类
 class ISBN : public String_Static<20>
 {
 public:
     ISBN(const String &str = _T(""));
 };
 
+// 书名类
 class BookName : public String_Static<60>
 {
 public:
     BookName(const String &str = _T(""));
 };
 
+// 作者类
 class Author : public String_Static<60>
 {
 public:
     Author(const String &str = _T(""));
 };
 
+// 关键词类
 class Keyword : public String_Static<60>
 {
 public:
     Keyword(const String &str = _T(""));
 };
 
+// 关键词列表类
 class Keywords : public String_Static<60>
 {
 public:
     Keywords(const String &str = _T(""));
+
+    // 分割关键词列表。
     std::vector<Keyword> Separate();
 };
 
+// 书籍数量
 using Quantity = long long;
+
+// 价格
 using Price = Money;
+
+// 总价
 using TotalCost = Money;
 
 // 图书管理类
@@ -63,7 +75,9 @@ class BookManager
     // 维护用户选择书本信息。
     std::vector<std::optional<ISBN>> selected_;
 
+    // 财务记录
     FinanceRec finance_rec_;
+
     friend class Server;
 
 public:
@@ -85,5 +99,6 @@ public:
     // 进货。
     void Import(Quantity quantity, TotalCost total_cost, int user_count);
 
+    // 返回当前选中的 ISBN 。
     std::optional<ISBN> GetNowSelected();
 };

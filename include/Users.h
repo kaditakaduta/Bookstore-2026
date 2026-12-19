@@ -7,28 +7,37 @@
 
 class EmployeeLog;
 
+// 用户 ID 类。
 class UserID : public String_Static<30>
 {
 public:
     UserID(const String &str = _T(""));
 };
 
+// 用户名类。
 class UserName : public String_Static<30>
 {
 public:
     UserName(const String &str = _T(""));
 };
+
+// 密码类。
 class Password : public String_Static<30>
 {
 public:
     Password(const String &str = _T(""));
 };
+
+// 权限类。
 class Privilege
 {
     int value_;
 
 public:
+    // 来自 int 的构造，默认构造为 0。
     Privilege(int value = 0);
+
+    // 来自字符串的构造，只允许 1/3/7 。
     Privilege(const String &str);
     bool operator!=(Privilege rhs) const;
     bool operator<=(Privilege rhs) const;
@@ -37,6 +46,7 @@ public:
     bool operator==(Privilege rhs) const;
 };
 
+// 用户管理类。
 class UserManager
 {
 

@@ -19,10 +19,10 @@ class FileMap
     using FilePtr = long; // the offset in filestream.
 
     // Constants.
-    static constexpr int TABLE_COUNT = TableCount;   // The count of hash tables.
-    static constexpr int INDEX_PER_TABLE_MAX = 1024; // The max size of an index table.
-    static constexpr int BLOCK_MAX_SIZE = 1024;      // The max size of a block.
-    static constexpr int SEPARATE_BOUNDARY = 32;     // The boundary of separating blocks.
+    static constexpr int TABLE_COUNT = TableCount;  // The count of hash tables.
+    static constexpr int INDEX_PER_TABLE_MAX = 512; // The max size of an index table.
+    static constexpr int BLOCK_MAX_SIZE = 256;      // The max size of a block.
+    static constexpr int SEPARATE_BOUNDARY = 16;    // The boundary of separating blocks.
 
     // The structure of an index table.
     struct Index_Static

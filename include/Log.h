@@ -23,7 +23,7 @@ public:
 class EmployeeLog
 {
     FileMap<UserID, String_Static<200>> employeelog_;
-    FileMap<String_Static<2>, std::pair<UserID, bool>> employeelst_;
+    FileMap<String_Static<2>, std::pair<UserID, bool>, 1> employeelst_;
 
 public:
     EmployeeLog();
@@ -36,23 +36,20 @@ public:
 class FinanceLog
 {
     // 财务日志文件类。
-    FileMap<String_Static<15>, std::tuple<UserID, bool, Money, ISBN, Quantity>> finance_log_;
+    FileMap<ISBN, std::tuple<Money, Quantity, Money, Quantity>> finance_log_;
 
-    // 当前财务记录数。
-    long long cnt_;
+    // ISBN 记录
+    FileMap<String_Static<2>, ISBN, 1> isbnlist_;
 
 public:
     // 初始化。
     FinanceLog();
 
-    // 关闭文件。
-    ~FinanceLog();
-
     // 记录一笔支出。
-    void Spend(const Money &money_spent, const UserID &userid, const ISBN &isbn, const Quantity &quantity);
+    void Spend(const ISBN &isbn, const Money &money_spent, const Quantity &quantity);
 
     // 记录一笔收入。
-    void Earn(const Money &money_earned, const UserID &userid, const ISBN &isbn, const Quantity &quantity);
+    void Earn(const ISBN &isbn, const Money &money_earned, const Quantity &quantity);
 
     // 查询。
     void Check();

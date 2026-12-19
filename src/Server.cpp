@@ -287,12 +287,12 @@ bool Server::Execute(const String &cmd)
             {
                 if (!(_T('0') <= c && c <= _T('9')))
                 {
-                    throw BookstoreError("Quantity: Invalid character.");
+                    throw BookstoreError(_T("Quantity: Invalid character."));
                 }
             }
             if (args_[2].size() > 10)
             {
-                throw BookstoreError("Quantity: Too long.");
+                throw BookstoreError(_T("Quantity: Too long."));
             }
             try
             {
@@ -303,7 +303,7 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Buy: Quantity wrong."));
             }
             auto earned = book_manager_.Buy(ISBN(args_[1].c_str()), q);
-            flog_.Earn(earned, user_manager_.GetNowUserID(), ISBN(args_[1].c_str()), q);
+            flog_.Earn(ISBN(args_[1].c_str()), earned, q);
         }
         else
         {
@@ -450,7 +450,7 @@ bool Server::Execute(const String &cmd)
             {
                 if (!(_T('0') <= c && c <= _T('9')))
                 {
-                    throw BookstoreError("Quantity: Invalid character.");
+                    throw BookstoreError(_T("Quantity: Invalid character."));
                 }
             }
             try
@@ -462,7 +462,7 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Buy: Quantity wrong."));
             }
             book_manager_.Import(q, TotalCost((args_[2])), user_manager_.UserCount());
-            flog_.Spend(TotalCost((args_[2])), user_manager_.GetNowUserID(), book_manager_.GetNowSelected().value(), q);
+            flog_.Spend(book_manager_.GetNowSelected().value(), TotalCost((args_[2])), q);
         }
         else
         {

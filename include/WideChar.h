@@ -7,7 +7,7 @@
 #include <iostream>
 #include <cstring>
 
-// #define USE_WIDE_CHAR
+#define USE_WIDE_CHAR
 
 #ifdef USE_WIDE_CHAR
 
@@ -20,9 +20,9 @@ using Char = wchar_t;
 #define Strcmp wcscmp
 #define Strlen wcslen
 #define Strcpy wcscpy
-#define Myostream std::wostream
 #define ToString std::to_wstring
 #define _T(x) L##x
+#define Myostream std::wostream
 #define Myfstream std::wfstream
 
 #else
@@ -37,8 +37,8 @@ using Char = char;
 #define Strlen strlen
 #define Strcpy strcpy
 #define _T(x) x
-#define Myostream std::ostream
 #define ToString std::to_string
+#define Myostream std::ostream
 #define Myfstream std::fstream
 
 #endif // USE_WIDE_CHAR

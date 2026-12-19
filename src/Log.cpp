@@ -1,6 +1,7 @@
 #include "Log.h"
 
 #include <filesystem>
+#include <iomanip>
 
 Log::Log(const String &name)
 {
@@ -84,49 +85,70 @@ void EmployeeLog::Show()
     }
 }
 
-FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat"))
+FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat")), isbnlist_(_T("flogisbn.dat"))
 {
-    // 从 count 对应的条目中取出计数器。
-    auto reccnt = finance_log_.Find(_T("count"));
-    if (reccnt.empty())
+}
+
+void FinanceLog::Spend(const ISBN &isbn, const Money &money_spent, const Quantity &quantity)
+{
+    auto res = finance_log_.Find(isbn);
+    if (res.empty())
     {
-        cnt_ = 0;
+        isbnlist_.Insert(_T("1"), isbn);
+        finance_log_.Insert(isbn, std::make_tuple(money_spent, quantity, Money(), Quantity()));
     }
     else
     {
-        cnt_ = static_cast<unsigned long long>(std::get<2>(reccnt[0])) / 100;
+        finance_log_.Delete(isbn, res[0]);
+        std::get<0>(res[0]) += money_spent;
+        std::get<1>(res[0]) += quantity;
+        finance_log_.Insert(isbn, res[0]);
     }
 }
 
-FinanceLog::~FinanceLog()
+void FinanceLog::Earn(const ISBN &isbn, const Money &money_earned, const Quantity &quantity)
 {
-    // 写入计数器。
-    auto reccnt = finance_log_.Find(_T("count"));
-    if (!reccnt.empty())
+    auto res = finance_log_.Find(isbn);
+    if (res.empty())
     {
-        finance_log_.Delete(_T("count"), reccnt[0]);
+        isbnlist_.Insert(_T("1"), isbn);
+        finance_log_.Insert(isbn, std::make_tuple(Money(), Quantity(), money_earned, quantity));
     }
-    finance_log_.Insert(_T("count"), std::make_tuple(UserID(), 0, Money(ToString(cnt_).c_str()), ISBN(), Quantity()));
-}
-
-void FinanceLog::Spend(const Money &money_spent, const UserID &userid, const ISBN &isbn, const Quantity &quantity)
-{
-    finance_log_.Insert((ToString(++cnt_).c_str()), std::make_tuple(userid, 0, money_spent, isbn, quantity));
-}
-
-void FinanceLog::Earn(const Money &money_earned, const UserID &userid, const ISBN &isbn, const Quantity &quantity)
-{
-    finance_log_.Insert((ToString(++cnt_).c_str()), std::make_tuple(userid, 1, money_earned, isbn, quantity));
+    else
+    {
+        finance_log_.Delete(isbn, res[0]);
+        std::get<2>(res[0]) += money_earned;
+        std::get<3>(res[0]) += quantity;
+        finance_log_.Insert(isbn, res[0]);
+    }
 }
 
 void FinanceLog::Check()
 {
-    consoleout << _T("Totally ") << cnt_ << _T(" trades.\n");
-    consoleout << _T("Details below:\n");
-    consoleout << _T("UserID\tType\tMoney\tISBN\tQuantity\n");
-    for (int i = 1; i <= cnt_; ++i)
+    auto isbnlist = isbnlist_.Find(_T("1"));
+    consoleout << _T("=============================================== Finance Report ===============================================\n");
+    consoleout << std::setw(20) << _T("ISBN") << std::setw(15) << _T("Import Price")
+               << std::setw(15) << _T("Import Quant.") << std::setw(15) << _T("Sell Price")
+               << std::setw(15) << _T("Sell Quant.") << std::setw(15) << _T("Profit")
+               << std::setw(15) << _T("Storage") << _T("\n");
+    for (auto &isbn : isbnlist)
     {
-        auto f = finance_log_.Find(ToString(i).c_str())[0];
-        consoleout << std::get<0>(f) << _T("\t") << (std::get<1>(f) ? _T("Import\t") : _T("Buy\t")) << std::get<2>(f) << _T("\t") << std::get<3>(f) << _T("\t") << std::get<4>(f) << _T("\n");
+        auto res = finance_log_.Find(isbn)[0];
+        Money spent = std::get<0>(res), earned = std::get<2>(res);
+        Quantity in = std::get<1>(res), out = std::get<3>(res);
+        consoleout << std::setw(20) << isbn
+                   << std::setw(15) << spent
+                   << std::setw(15) << in
+                   << std::setw(15) << earned
+                   << std::setw(15) << out;
+        if (earned < spent)
+        {
+            consoleout << std::setw(15) << _T("-") + ToString(spent - earned);
+        }
+        else
+        {
+            consoleout << std::setw(15) << _T("+") + ToString(earned - spent);
+        }
+        consoleout << std::setw(15) << in - out << _T("\n");
     }
 }

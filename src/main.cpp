@@ -5,7 +5,7 @@
 bool getline_ex(String &s)
 {
     s.clear();
-    char c;
+    Char c;
     while (consolein.get(c))
     {
         // LF 结束

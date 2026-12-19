@@ -5,6 +5,12 @@
 #include "FileMap.h"
 #include <optional>
 
+class Money;
+namespace std
+{
+    std::string to_string(const Money &rhs);
+    std::wstring to_wstring(const Money &rhs);
+};
 // 钱管理类。
 class Money
 {
@@ -17,6 +23,8 @@ public:
     // 字符串初始化，带检查。
     explicit Money(const String &str);
     // 输出，保留两位小数。
+    friend std::string std::to_string(const Money &rhs);
+    friend std::wstring std::to_wstring(const Money &rhs);
     friend Myostream &operator<<(Myostream &os, const Money &rhs);
     // 运算符。
     Money operator*(unsigned long long rhs);

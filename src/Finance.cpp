@@ -2,23 +2,52 @@
 
 #include "Finance.h"
 
+namespace std
+{
+    std::string to_string(const Money &rhs)
+    {
+        std::string s;
+        // 高位补 0
+        if (rhs.value_ < 100)
+        {
+            s += "0.";
+        }
+        else
+        {
+            s += std::to_string(rhs.value_ / 100) + ".";
+        }
+        if (rhs.value_ % 100 < 10)
+        {
+            s += "0";
+        }
+        s += std::to_string(rhs.value_ % 100);
+        return s;
+    }
+    std::wstring to_wstring(const Money &rhs)
+    {
+        std::wstring s;
+        // 高位补 0
+        if (rhs.value_ < 100)
+        {
+            s += L"0.";
+        }
+        else
+        {
+            s += std::to_wstring(rhs.value_ / 100) + L".";
+        }
+        if (rhs.value_ % 100 < 10)
+        {
+            s += L"0";
+        }
+        s += std::to_wstring(rhs.value_ % 100);
+        return s;
+    }
+}
+
 // 输出。
 Myostream &operator<<(Myostream &os, const Money &rhs)
 {
-    // 高位补 0
-    if (rhs.value_ < 100)
-    {
-        os << _T("0.");
-    }
-    else
-    {
-        os << rhs.value_ / 100 << _T(".");
-    }
-    if (rhs.value_ % 100 < 10)
-    {
-        os << 0;
-    }
-    os << rhs.value_ % 100;
+    os << ToString(rhs);
     return os;
 }
 

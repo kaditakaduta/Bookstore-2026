@@ -25,78 +25,27 @@ bool Server::Execute(const String &cmd)
 
     // Part I: 分词。
 
-    String arg;              // 当前处理参数
-    bool quote_flag = false; // 是否处于引号（arg吸收空格）
-    for (int i = 0; i < cmd.size(); ++i)
+    String arg; // 当前处理参数
+
+    // 严格按空格分词
+    for (auto c : cmd)
     {
-        auto &c = cmd[i];
-        if (quote_flag)
+        if (c == _T(' '))
         {
-            // 引号状态终止
-            if (c == _T('\"'))
+            if (!arg.empty())
             {
-                if (i + 1 < cmd.size() && cmd[i + 1] != _T(' '))
-                {
-                    throw BookstoreError(_T("Server: No space between two \"-\" args."));
-                }
-                quote_flag = false;
-                arg += c;
                 args_.push_back(arg);
                 arg.clear();
-            }
-            else
-            {
-                arg += c;
             }
         }
         else
         {
-            if (c == _T('\"'))
-            {
-                // 务必检查该引号是否来自语法而非参数实际内容！
-                if (arg == _T("-name=") || arg == _T("-author=") || arg == _T("-keyword="))
-                {
-                    arg += c;
-                    quote_flag = true;
-                }
-                else
-                {
-                    arg += c;
-                }
-            }
-            // 处理空格带来的分词
-            else if (c == _T(' '))
-            {
-                if (!arg.empty())
-                {
-                    args_.push_back(arg);
-                    arg.clear();
-                }
-            }
-            else
-            {
-                arg += c;
-            }
+            arg += c;
         }
     }
-
-    // 检查闭合引号
-    if (quote_flag)
-    {
-        throw BookstoreError(_T("Server: Quote mark not closed."));
-    }
-
-    // 处理最后一个参数
     if (!arg.empty())
     {
-        if (arg.back() == _T('\r'))
-        {
-            arg.pop_back();
-        } // 忽略残留回车符
-        if (!arg.empty())
-        {
-            args_.push_back(arg);
-        }
+        args_.push_back(arg);
     }
 
     // Part II: 命令解析

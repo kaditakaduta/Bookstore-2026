@@ -170,13 +170,7 @@ UserID UserManager::GetNowUserID()
 
 UserID::UserID(const String &str) : String_Static<30>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if (!((_T('0') <= c && c <= _T('9')) || (_T('a') <= c && c <= _T('z') || (_T('A') <= c && c <= _T('Z'))) || c == _T('_')))
-        {
-            throw BookstoreError(_T("UserID: Invalid character"));
-        }
-    }
+    expect(str).toBeConsistedOf(_T("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"));
 }
 
 UserName::UserName(const String &str) : String_Static<30>(str.c_str())
@@ -185,40 +179,19 @@ UserName::UserName(const String &str) : String_Static<30>(str.c_str())
 
 Password::Password(const String &str) : String_Static<30>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if (!((_T('0') <= c && c <= _T('9')) || (_T('a') <= c && c <= _T('z') || (_T('A') <= c && c <= _T('Z'))) || c == _T('_')))
-        {
-            throw BookstoreError(_T("Password: Invalid character"));
-        }
-    }
+    expect(str).toBeConsistedOf(_T("0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ_"));
 }
 
 Privilege::Privilege(int value)
 {
-    if (value == 0 || value == 1 || value == 3 || value == 7)
-    {
-        value_ = value;
-    }
-    else
-    {
-        throw BookstoreError(_T("Privilege: Invalid privilege."));
-    }
+    expect(value).toBeOneOf(0, 1, 3, 7);
+    value_ = value;
 }
 
 Privilege::Privilege(const String &str)
 {
-    if (str.size() != 1)
-    {
-        throw BookstoreError(_T("Privilege: Length not 1."));
-    }
-    for (auto &c : str)
-    {
-        if (!((_T('0') <= c && c <= _T('9'))))
-        {
-            throw BookstoreError(_T("UserID: Invalid character"));
-        }
-    }
+    expect(str.size()).toBe(1);
+    expect(str).toBeConsistedOf(_T("137"));
     int value;
     try
     {
@@ -228,14 +201,8 @@ Privilege::Privilege(const String &str)
     {
         throw BookstoreError(_T("Privilege: Wrong."));
     }
-    if (value == 1 || value == 3 || value == 7)
-    {
-        value_ = value;
-    }
-    else
-    {
-        throw BookstoreError(_T("Privilege: Invalid privilege."));
-    }
+    expect(value).toBeOneOf(1, 3, 7);
+    value_ = value;
 }
 
 bool Privilege::operator!=(Privilege rhs) const

@@ -13,11 +13,8 @@ bool Server::Execute(const String &cmd)
     // Part O: 检查字符集。
     for (auto c : cmd)
     {
-        c = static_cast<unsigned char>(c);
-        if (c < 32 || c > 126)
-        {
-            throw BookstoreError(_T("Server: Invalid character."));
-        }
+        // 检查可见 ASCII 字符。
+        expect(static_cast<unsigned char>(c)).ge(32).And.le(126);
     }
 
     // 命令参数表
@@ -234,26 +231,14 @@ bool Server::Execute(const String &cmd)
         else if (args_.size() == 3)
         {
             // 显示财务日志 (2)。
-            if (args_[1] != _T("finance"))
-            {
-                throw BookstoreError(_T("Show: Unknown argument."));
-            }
+            expect(args_[1]).toBe(_T("finance"));
             if (!user_manager_.CheckPrivilege(7))
             {
                 throw BookstoreError(_T("Show Finance: Unauthorized."));
             }
             long long count;
-            if (args_[2].size() > 10)
-            {
-                throw BookstoreError(_T("Show Finance: count too long."));
-            }
-            for (auto &c : args_[2])
-            {
-                if (!(_T('0') <= c && c <= _T('9')))
-                {
-                    throw BookstoreError(_T("Show Finance: Invalid count."));
-                }
-            }
+            expect(args_[2].size()).le(10);
+            expect(args_[2]).toBeConsistedOf(_T("0123456789"));
             try
             {
                 count = std::stoull(args_[2]);
@@ -262,15 +247,8 @@ bool Server::Execute(const String &cmd)
             {
                 throw BookstoreError(_T("Show Finance: Invalid count."));
             }
-            if (count > INT32_MAX)
-            {
-                throw BookstoreError(_T("Show Finance: Count too big."));
-            }
+            expect(count).le(INT32_MAX);
             book_manager_.finance_rec_.Check(count);
-        }
-        else
-        {
-            throw BookstoreError(_T("Server: Args count wrong!"));
         }
     }
     // 购买。
@@ -442,17 +420,8 @@ bool Server::Execute(const String &cmd)
                 throw BookstoreError(_T("Import: Unauthorized."));
             }
             Quantity q;
-            if (args_[1].size() > 10)
-            {
-                throw BookstoreError(_T("Import: Quantity too long."));
-            }
-            for (auto &c : args_[1])
-            {
-                if (!(_T('0') <= c && c <= _T('9')))
-                {
-                    throw BookstoreError(_T("Quantity: Invalid character."));
-                }
-            }
+            expect(args_[1].size()).le(10);
+            expect(args_[1]).toBeConsistedOf(_T("0123456789"));
             try
             {
                 q = std::stoull(args_[1]);

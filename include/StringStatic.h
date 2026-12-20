@@ -4,6 +4,7 @@
 
 #include "WideChar.h"
 #include "Error.h"
+#include "Validator.h"
 
 // 可比较/输出的定长字符串。
 template <unsigned int length>
@@ -19,14 +20,10 @@ public:
     // 来自 C 风格字符串的初始化。
     String_Static(const Char *cstring)
     {
-        if (!cstring)
-        {
-            throw BookstoreError(_T("String_Static: unknown error."));
-        }
-        if (Strlen(cstring) > length)
-        {
-            throw BookstoreError(_T("String_Static overflow!"));
-        }
+        // 防止空指针，免得爆炸，不是功能性检查。
+        expect(cstring).Not().toBe(static_cast<const Char *>(nullptr));
+        // 检查长度。
+        expect(Strlen(cstring)).le(static_cast<size_t>(length));
         Strcpy(value_, cstring);
     }
 

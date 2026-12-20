@@ -54,19 +54,9 @@ Myostream &operator<<(Myostream &os, const Money &rhs)
 // 字符串初始化。
 Money::Money(const String &str)
 {
-    // 太长。
-    if (str.size() > 13)
-    {
-        throw BookstoreError(_T("Money: Too long!"));
-    }
-    // 字符合法性
-    for (auto &c : str)
-    {
-        if (!((_T('0') <= c && c <= _T('9') || c == _T('.'))))
-        {
-            throw BookstoreError(_T("Money: Invalid character."));
-        }
-    }
+    // 检查钱的长度和字符集。
+    expect(str.size()).le(13);
+    expect(str).toBeConsistedOf(_T("0123456789."));
     try
     {
         auto i = str.find(_T('.'));

@@ -88,10 +88,8 @@ void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> booknam
 // 购买。
 Money BookManager::Buy(ISBN isbn, Quantity quantity)
 {
-    if (quantity <= 0 || quantity > INT32_MAX)
-    {
-        throw BookstoreError(_T("Buy: Quantity should be more than zero."));
-    }
+    // 检查书本数量。
+    expect(quantity).ge(1).And.le(INT32_MAX);
     auto res = book_db_.Find(isbn);
     if (res.empty())
     {
@@ -223,14 +221,10 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
 // 进货。
 void BookManager::Import(Quantity quantity, TotalCost total_cost, int user_count)
 {
-    if (quantity <= 0 || quantity > INT32_MAX)
-    {
-        throw BookstoreError(_T("Import: Quantity should be more than zero."));
-    }
-    if (total_cost == Money())
-    {
-        throw BookstoreError(_T("Import: Total cost should not be zero."));
-    }
+    // 检查书本数量。
+    expect(quantity).ge(1).And.le(INT32_MAX);
+    // 检查进货成本非零。
+    expect(total_cost).Not().toBe(Money());
     selected_.resize(user_count);
     if (!selected_.back().has_value())
     {
@@ -253,13 +247,9 @@ std::optional<ISBN> BookManager::GetNowSelected()
 // 关键词组构造
 Keywords::Keywords(const String &str) : String_Static<60>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if (c == _T('\"'))
-        {
-            throw BookstoreError(_T("Keywords: Invalid character."));
-        }
-    }
+    // 检查不含双引号。
+    expect(str).toContainNoneOf(_T("\""));
+    // 尝试进行分词操作以验证合法性。
     Separate();
 }
 
@@ -304,13 +294,8 @@ std::vector<Keyword> Keywords::Separate()
 // 关键词构造。
 Keyword::Keyword(const String &str) : String_Static<60>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if ((c == _T('|')) || (c == _T('\"')))
-        {
-            throw BookstoreError(_T("Keyword: Invalid character."));
-        }
-    }
+    // 检查不含有 | 字符和双引号。
+    expect(str).toContainNoneOf(_T("|\""));
 }
 
 // ISBN 构造。
@@ -321,23 +306,13 @@ ISBN::ISBN(const String &str) : String_Static<20>(str.c_str())
 // 书名构造。
 BookName::BookName(const String &str) : String_Static<60>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if ((c == _T('\"')))
-        {
-            throw BookstoreError(_T("BookName: Invalid character."));
-        }
-    }
+    // 检查不含有双引号。
+    expect(str).toContainNoneOf(_T("\""));
 }
 
 // 作者构造。
 Author::Author(const String &str) : String_Static<60>(str.c_str())
 {
-    for (auto &c : str)
-    {
-        if ((c == _T('\"')))
-        {
-            throw BookstoreError(_T("Author: Invalid character."));
-        }
-    }
+    // 检查不含双引号。
+    expect(str).toContainNoneOf(_T("\""));
 }

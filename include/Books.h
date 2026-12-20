@@ -10,35 +10,35 @@
 class ISBN : public String_Static<20>
 {
 public:
-    ISBN(const String &str = _T(""));
+    ISBN(const std::string &str = "");
 };
 
 // 书名类
 class BookName : public String_Static<60>
 {
 public:
-    BookName(const String &str = _T(""));
+    BookName(const std::string &str = "");
 };
 
 // 作者类
 class Author : public String_Static<60>
 {
 public:
-    Author(const String &str = _T(""));
+    Author(const std::string &str = "");
 };
 
 // 关键词类
 class Keyword : public String_Static<60>
 {
 public:
-    Keyword(const String &str = _T(""));
+    Keyword(const std::string &str = "");
 };
 
 // 关键词列表类
 class Keywords : public String_Static<60>
 {
 public:
-    Keywords(const String &str = _T(""));
+    Keywords(const std::string &str = "");
 
     // 分割关键词列表。
     std::vector<Keyword> Separate();
@@ -91,13 +91,13 @@ public:
     Money Buy(ISBN isbn, Quantity quantity);
 
     // 选中图书。
-    void Select(ISBN isbn, int user_count);
+    void Select(ISBN isbn, size_t user_count);
 
     // 修改图书信息。
-    void Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, int user_count);
+    void Modify(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keywords> keywords, std::optional<Price> price, size_t user_count);
 
     // 进货。
-    void Import(Quantity quantity, TotalCost total_cost, int user_count);
+    void Import(Quantity quantity, TotalCost total_cost, size_t user_count);
 
     // 返回当前选中的 ISBN 。
     std::optional<ISBN> GetNowSelected();

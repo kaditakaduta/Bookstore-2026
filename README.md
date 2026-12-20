@@ -25,7 +25,7 @@
     Server.h         命令处理类
     StringStatic.h   定长字符串
     Users.h          用户管理类
-    WideChar.h       宽字节字符控制
+    Validator.h      Validator 功能
   src/             实现文件
     Books.cpp        书籍管理类
     Error.cpp        异常类
@@ -172,7 +172,7 @@ class String_Static
 公有接口说明如下：
 
 ```cpp
-Char value_[length + 1] 
+char value_[length + 1] 
 ```
 
 公有定长字符数组，保存以 '\0' 结尾的字符串。
@@ -184,16 +184,16 @@ String_Static()
 默认构造，令 value_[0] = '\0'。
 
 ```cpp
-String_Static(const Char *cstring)
+String_Static(const char *cstring)
 ```
 
-从 C 字符串构造；若 cstring 为空指针，抛出 "String_Static: unknown error."；若 Strlen(cstring) > length，抛出 "String_Static overflow!"；否则 Strcpy 复制。
+从 C 字符串构造；若 cstring 为空指针，抛出 "String_Static: unknown error."；若 std::strlen(cstring) > length，抛出 "String_Static overflow!"；否则 std::strcpy 复制。
 
 ```cpp
 bool operator==(const String_Static& a, const String_Static& b)
 ```
 
-等 6 个比较运算符重载（<, <=, >, >=, ==, !=）。用 Strcmp 实现，另提供 operator<< 输出。
+等 6 个比较运算符重载（<, <=, >, >=, ==, !=）。用 std::strcmp 实现，另提供 operator<< 输出。
 
 ### 查询数据库类（模板类）
 
@@ -217,7 +217,7 @@ class FileMap
 公有接口说明如下：
 
 ```cpp
-explicit FileMap(const String &name)
+explicit FileMap(const std::string &name)
 ```
 
 打开或创建数据库文件。文件不存在时创建并初始化索引预留区；存在时读取索引。
@@ -347,20 +347,19 @@ Money() = default;
 默认构造，金额初始化为 0 。
 
 ```cpp
-explicit Money(const String &str);
+explicit Money(const std::string &str);
 ```
 
 从字符串构造（如 "12.34"），校验长度与字符集，最多两位小数。
 
 ```cpp
 friend std::string std::to_string(const Money &rhs);
-friend std::wstring std::to_wstring(const Money &rhs);
 ```
 
-转换为窄/宽字符串，保留两位小数。
+转换为字符串，保留两位小数。
 
 ```cpp
-friend Myostream &operator<<(Myostream &os, const Money &rhs);
+friend std::ostream &operator<<(std::ostream &os, const Money &rhs);
 ```
 
 输出到流，保留两位小数。
@@ -534,7 +533,7 @@ class FinanceRec;
 维护数据结构如下：
 
 ```cpp
-Myfstream file_;
+std::fstream file_;
 ```
 
 - file_ 为日志文件流，追加写入 `bkstolog.txt` 。
@@ -542,7 +541,7 @@ Myfstream file_;
 公有接口说明如下：
 
 ```cpp
-Log(const String &name);
+Log(const std::string &name);
 ```
 
 按文件名打开或创建日志文件；文件不存在时创建并写入初始化标记，每次启动均追加一条 Started 记录。
@@ -554,13 +553,13 @@ Log(const String &name);
 关闭日志文件。
 
 ```cpp
-void InsertCmd(const UserID &userid, const String &cmd);
+void InsertCmd(const UserID &userid, const std::string &cmd);
 ```
 
 写入一条操作记录，包含操作者 UserID 与命令内容；游客（UserID 为空）记为 `<guest>` 。
 
 ```cpp
-void InsertErr(const String &err);
+void InsertErr(const std::string &err);
 ```
 
 写入一条错误信息。
@@ -606,7 +605,7 @@ void DeleteEmployee(const UserID &userid);
 将员工标记为已删除。
 
 ```cpp
-void Insert(const UserID &userid, const String &cmd);
+void Insert(const UserID &userid, const std::string &cmd);
 ```
 
 记录该员工一条成功执行的操作，命令超过 200 字符的部分被截断。
@@ -662,6 +661,12 @@ void Check();
 维护一个用户管理类、一个图书管理类和三个日志类（操作日志、员工日志、财务日志），提供 Execute 接口解析命令，WriteLogErr 接口记录错误信息。
 
 除用户相关命令以外，权限验证在命令处理类完成，支持的命令见命令响应模块。
+
+## Bonus
+
+### Validator
+
+本项目实现了 Validator，实现于 Validator.h。
 
 ## 其他补充说明
 

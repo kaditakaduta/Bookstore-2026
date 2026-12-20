@@ -61,7 +61,7 @@ public:
     {
         if (req != expected_)
         {
-            throw BookstoreError(_T("Validator: Expectation failed."));
+            throw BookstoreError("Validator: Expectation failed.");
         }
     }
 
@@ -139,7 +139,7 @@ public:
             bool fail = false;
             for (auto c : value_)
             {
-                fail = fail && (str.find(c) != str.npos);
+                fail = fail || (str.find(c) != str.npos);
             }
             Require(!fail); // 只进行一次合并检查，如果在循环体内多次检查，在 Not 后面会出错。
         }

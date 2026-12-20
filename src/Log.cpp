@@ -1,9 +1,12 @@
+// Log.cpp: 日志 实现文件
+
 #include "Log.h"
 
 #include <filesystem>
+#include <iostream>
 #include <iomanip>
 
-Log::Log(const String &name)
+Log::Log(const std::string &name)
 {
     std::filesystem::path path(name); // require C++ 17, support std::string and std::wstring.
     // try to open.
@@ -13,12 +16,12 @@ Log::Log(const String &name)
     {
         // create a new one.
         file_.open(path, std::ios::out);
-        file_ << _T("[Note]\tLog Initialized.\n");
+        file_ << "[Note]\tLog Initialized.\n";
         file_.close();
         file_.open(path, std::ios::in | std::ios::out);
     }
     file_.seekp(0, std::ios::end);
-    file_ << _T("[Note]\tStarted.\n");
+    file_ << "[Note]\tStarted.\n";
 }
 
 Log::~Log()
@@ -26,66 +29,69 @@ Log::~Log()
     file_.close();
 }
 
-void Log::InsertCmd(const UserID &userid, const String &cmd)
+void Log::InsertCmd(const UserID &userid, const std::string &cmd)
 {
-    if (Strlen(userid.value_) == 0)
+    if (std::strlen(userid.value_) == 0)
     {
-        file_ << _T("[Note]\t<guest>\t") << cmd << _T("\n");
+        file_ << "[Note]\t<guest>\t" << cmd << "\n";
     }
-    file_ << _T("[Note]\t") << userid << _T("\t") << cmd << _T("\n");
+    else
+    {
+        file_ << "[Note]\t" << userid << "\t" << cmd << "\n";
+    }
 }
 
-void Log::InsertErr(const String &err)
+void Log::InsertErr(const std::string &err)
 {
-    file_ << _T("[Error]\t") << err << _T("\n");
+    file_ << "[Error]\t" << err << "\n";
 }
 
 void Log::print()
 {
     file_.seekg(0);
-    String s;
+    std::string s;
     while (getline(file_, s))
     {
-        consoleout << s << _T("\n");
+        std::cout << s << "\n";
     }
 }
 
-EmployeeLog::EmployeeLog() : employeelog_(_T("emplolog.dat")), employeelst_(_T("emplolst.dat"))
+EmployeeLog::EmployeeLog() : employeelog_("emplolog.dat"), employeelst_("emplolst.dat")
 {
 }
 
 void EmployeeLog::AddEmployee(const UserID &userid)
 {
-    employeelst_.Insert(_T("1"), std::make_pair(userid, true));
+    employeelst_.Insert("1", std::make_pair(userid, true));
 }
 
 void EmployeeLog::DeleteEmployee(const UserID &userid)
 {
-    employeelst_.Delete(_T("1"), std::make_pair(userid, true));
-    employeelst_.Insert(_T("1"), std::make_pair(userid, false));
+    employeelst_.Delete("1", std::make_pair(userid, true));
+    employeelst_.Insert("1", std::make_pair(userid, false));
 }
 
-void EmployeeLog::Insert(const UserID &userid, const String &cmd)
+void EmployeeLog::Insert(const UserID &userid, const std::string &cmd)
 {
     employeelog_.Insert(userid, String_Static<200>(cmd.substr(0, 200).c_str()));
 }
 
 void EmployeeLog::Show()
 {
-    auto list = employeelst_.Find(_T("1"));
+    auto list = employeelst_.Find("1");
     for (auto &p : list)
     {
         auto wklist = employeelog_.Find(p.first);
-        consoleout << _T("Name:") << p.first << _T("\t") << (p.second ? _T("\t") : _T("Deleted\t")) << _T("ActCount:") << wklist.size() << _T("\n");
-        consoleout << _T("Successful acts listed below:\n");
+        std::cout << "Name:" << p.first << "\t" << (p.second ? "\t" : "Deleted\t") << "ActCount:" << wklist.size() << "\n";
+        std::cout << "Successful acts listed below:\n";
         for (auto &t : wklist)
         {
-            consoleout << t << "\n";
+            std::cout << t << "\n";
         }
     }
 }
 
-FinanceLog::FinanceLog() : finance_log_(_T("finnclog.dat")), isbnlist_(_T("flogisbn.dat"))
+FinanceLog::FinanceLog() : finance_log_("finnclog.dat"), isbnlist_("flogisbn.dat")
 {
 }
 
@@ -94,7 +100,7 @@ void FinanceLog::Spend(const ISBN &isbn, const Money &money_spent, const Quantit
     auto res = finance_log_.Find(isbn);
     if (res.empty())
     {
-        isbnlist_.Insert(_T("1"), isbn);
+        isbnlist_.Insert("1", isbn);
         finance_log_.Insert(isbn, std::make_tuple(money_spent, quantity, Money(), Quantity()));
     }
     else
@@ -111,7 +117,7 @@ void FinanceLog::Earn(const ISBN &isbn, const Money &money_earned, const Quantit
     auto res = finance_log_.Find(isbn);
     if (res.empty())
     {
-        isbnlist_.Insert(_T("1"), isbn);
+        isbnlist_.Insert("1", isbn);
         finance_log_.Insert(isbn, std::make_tuple(Money(), Quantity(), money_earned, quantity));
     }
     else
@@ -125,30 +131,30 @@ void FinanceLog::Earn(const ISBN &isbn, const Money &money_earned, const Quantit
 
 void FinanceLog::Check()
 {
-    auto isbnlist = isbnlist_.Find(_T("1"));
-    consoleout << _T("=============================================== Finance Report ===============================================\n");
-    consoleout << std::setw(20) << _T("ISBN") << std::setw(15) << _T("Import Price")
-               << std::setw(15) << _T("Import Quant.") << std::setw(15) << _T("Sell Price")
-               << std::setw(15) << _T("Sell Quant.") << std::setw(15) << _T("Profit")
-               << std::setw(15) << _T("Storage") << _T("\n");
+    auto isbnlist = isbnlist_.Find("1");
+    std::cout << "=============================================== Finance Report ===============================================\n";
+    std::cout << std::setw(20) << "ISBN" << std::setw(15) << "Import Price"
+              << std::setw(15) << "Import Quant." << std::setw(15) << "Sell Price"
+              << std::setw(15) << "Sell Quant." << std::setw(15) << "Profit"
+              << std::setw(15) << "Storage" << "\n";
     for (auto &isbn : isbnlist)
     {
         auto res = finance_log_.Find(isbn)[0];
         Money spent = std::get<0>(res), earned = std::get<2>(res);
         Quantity in = std::get<1>(res), out = std::get<3>(res);
-        consoleout << std::setw(20) << isbn
-                   << std::setw(15) << spent
-                   << std::setw(15) << in
-                   << std::setw(15) << earned
-                   << std::setw(15) << out;
+        std::cout << std::setw(20) << isbn
+                  << std::setw(15) << spent
+                  << std::setw(15) << in
+                  << std::setw(15) << earned
+                  << std::setw(15) << out;
         if (earned < spent)
         {
-            consoleout << std::setw(15) << _T("-") + ToString(spent - earned);
+            std::cout << std::setw(15) << "-" + std::to_string(spent - earned);
         }
         else
         {
-            consoleout << std::setw(15) << _T("+") + ToString(earned - spent);
+            std::cout << std::setw(15) << "+" + std::to_string(earned - spent);
         }
-        consoleout << std::setw(15) << in - out << _T("\n");
+        std::cout << std::setw(15) << in - out << "\n";
     }
 }

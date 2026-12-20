@@ -9,11 +9,8 @@ class Money;
 
 namespace std
 {
-    // 转换为窄字符串。
+    // 转换为字符串。
     std::string to_string(const Money &rhs);
-
-    // 转换为宽字符串。
-    std::wstring to_wstring(const Money &rhs);
 };
 
 // 钱管理类。
@@ -27,14 +24,13 @@ public:
     Money() = default;
 
     // 字符串初始化，带检查。
-    explicit Money(const String &str);
+    explicit Money(const std::string &str);
 
-    // 转换为窄/宽字符串。
+    // 转换为字符串。
     friend std::string std::to_string(const Money &rhs);
-    friend std::wstring std::to_wstring(const Money &rhs);
 
     // 输出，保留两位小数。
-    friend Myostream &operator<<(Myostream &os, const Money &rhs);
+    friend std::ostream &operator<<(std::ostream &os, const Money &rhs);
 
     // 运算符。
     Money operator*(unsigned long long rhs);

@@ -24,6 +24,15 @@ target_include_directories(code PRIVATE
     "${CMAKE_CURRENT_SOURCE_DIR}/include"
 )
 
+# ---- MSVC: 源文件/执行字符集统一为 UTF-8 ----
+if(MSVC)
+    target_compile_options(code PRIVATE /utf-8 /W4)
+    # 关闭strcpy告警
+    add_compile_definitions(_CRT_SECURE_NO_WARNINGS)
+else()
+    target_compile_options(code PRIVATE -Wall -Wextra)
+endif()
+
 # ---- 输出到 build/code（CMAKE_BINARY_DIR 即 build/）----
 set_target_properties(code PROPERTIES
     RUNTIME_OUTPUT_DIRECTORY "${CMAKE_BINARY_DIR}"

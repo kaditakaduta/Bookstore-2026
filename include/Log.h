@@ -2,7 +2,6 @@
 
 #pragma once
 
-#include "WideChar.h"
 #include "Users.h"
 #include "Books.h"
 
@@ -12,20 +11,20 @@
 class Log
 {
     // 日志文件。
-    Myfstream file_;
+    std::fstream file_;
 
 public:
     // 初始化/打开日志文件。
-    Log(const String &name);
+    Log(const std::string &name);
 
     // 关闭文件。
     ~Log();
 
     // 记录一条命令。
-    void InsertCmd(const UserID &userid, const String &cmd);
+    void InsertCmd(const UserID &userid, const std::string &cmd);
 
     // 记录一条错误。
-    void InsertErr(const String &err);
+    void InsertErr(const std::string &err);
 
     // 打印整份文件。
     void print();
@@ -51,7 +50,7 @@ public:
     void DeleteEmployee(const UserID &userid);
 
     // 记录员工的一条行为。
-    void Insert(const UserID &userid, const String &cmd);
+    void Insert(const UserID &userid, const std::string &cmd);
 
     // 显示工作日志。
     void Show();

@@ -66,7 +66,7 @@ class FileMap
 
 public:
     // Open a FileMap named [name].
-    explicit FileMap(const String &name);
+    explicit FileMap(const std::string &name);
 
     // Close the FileMap.
     ~FileMap();
@@ -115,10 +115,10 @@ void FileMap<KeyType, ValueType, TableCount>::WriteIndex()
     for (int t = 0; t < TABLE_COUNT; ++t)
     {
         // check and write the size of the index.
-        int sz = tables_[t].size();
+        int sz = static_cast<int>(tables_[t].size());
         if (sz > INDEX_PER_TABLE_MAX)
         {
-            throw BookstoreError(_T("Index overflow!"));
+            throw BookstoreError("Index overflow!");
         }
         file_.write(reinterpret_cast<const char *>(&sz), sizeof(sz));
         // write every index. only sz instead of the whole Index_Static, faster.
@@ -148,7 +148,7 @@ void FileMap<KeyType, ValueType, TableCount>::WriteBlock(const Block_Static &blo
     // goto the beginning of the block.
     if (block.size_ > BLOCK_MAX_SIZE)
     {
-        throw BookstoreError(_T("Block overflow!"));
+        throw BookstoreError("Block overflow!");
     }
     file_.seekp(p);
     // read the Block_Static. only useful part is written out.
@@ -185,7 +185,7 @@ typename FileMap<KeyType, ValueType, TableCount>::FilePtr FileMap<KeyType, Value
 }
 
 template <typename KeyType, typename ValueType, int TableCount>
-FileMap<KeyType, ValueType, TableCount>::FileMap(const String &name)
+FileMap<KeyType, ValueType, TableCount>::FileMap(const std::string &name)
 {
     std::filesystem::path path(name); // require C++ 17, support std::string and std::wstring.
     // try to open.
@@ -274,7 +274,7 @@ void FileMap<KeyType, ValueType, TableCount>::Insert(const KeyType &key, ValueTy
         // choose whether to insert to block1 or block2
         Block_Static *target = (std::make_pair(key, value) < block2.entries_[0]) ? &block1 : &block2;
         // locate the first key larger than this key.
-        int pos = std::lower_bound(target->entries_, target->entries_ + target->size_, std::make_pair(key, value)) - target->entries_;
+        auto pos = std::lower_bound(target->entries_, target->entries_ + target->size_, std::make_pair(key, value)) - target->entries_;
         // move the following entries and create space.
         for (int i = target->size_; i > pos; --i)
         {
@@ -304,7 +304,7 @@ void FileMap<KeyType, ValueType, TableCount>::Insert(const KeyType &key, ValueTy
         // Insert {key, value}.
         Block_Static *target = &block1;
         // locate the first key larger than this key.
-        int pos = std::lower_bound(target->entries_, target->entries_ + target->size_, std::make_pair(key, value)) - target->entries_;
+        auto pos = std::lower_bound(target->entries_, target->entries_ + target->size_, std::make_pair(key, value)) - target->entries_;
         // move the following entries and create space.
         for (int i = target->size_; i > pos; --i)
         {
@@ -350,7 +350,7 @@ void FileMap<KeyType, ValueType, TableCount>::Delete(const KeyType &key, ValueTy
         auto block1 = ReadBlock(p->second);
 
         // locate the first key same or larger than this key.
-        int pos = std::lower_bound(block1.entries_, block1.entries_ + block1.size_, std::make_pair(key, value)) - block1.entries_;
+        auto pos = std::lower_bound(block1.entries_, block1.entries_ + block1.size_, std::make_pair(key, value)) - block1.entries_;
         // mark if the block changes.
         bool changed = false;
         // visit every matched key.
@@ -360,7 +360,7 @@ void FileMap<KeyType, ValueType, TableCount>::Delete(const KeyType &key, ValueTy
             if (block1.entries_[pos].second == value)
             {
                 // move those entries behind to delete it! (can be faster)
-                for (int i = pos; i + 1 < block1.size_; ++i)
+                for (auto i = pos; i + 1 < block1.size_; ++i)
                 {
                     block1.entries_[i] = block1.entries_[i + 1];
                 }
@@ -460,7 +460,7 @@ template <typename KeyType, typename ValueType, int TableCount>
 int FileMap<KeyType, ValueType, TableCount>::HashKey(const KeyType &key)
 {
     unsigned int h = 2166136261u;
-    for (int i = 0; i < Strlen(key.value_); ++i)
+    for (size_t i = 0; i < std::strlen(key.value_); ++i)
     {
         h ^= static_cast<unsigned int>(key.value_[i]);
         h *= 16777619u;

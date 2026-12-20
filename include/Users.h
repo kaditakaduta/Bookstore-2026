@@ -11,21 +11,21 @@ class EmployeeLog;
 class UserID : public String_Static<30>
 {
 public:
-    UserID(const String &str = _T(""));
+    UserID(const std::string &str = "");
 };
 
 // 用户名类。
 class UserName : public String_Static<30>
 {
 public:
-    UserName(const String &str = _T(""));
+    UserName(const std::string &str = "");
 };
 
 // 密码类。
 class Password : public String_Static<30>
 {
 public:
-    Password(const String &str = _T(""));
+    Password(const std::string &str = "");
 };
 
 // 权限类。
@@ -38,7 +38,7 @@ public:
     Privilege(int value = 0);
 
     // 来自字符串的构造，只允许 1/3/7 。
-    Privilege(const String &str);
+    Privilege(const std::string &str);
     bool operator!=(Privilege rhs) const;
     bool operator<=(Privilege rhs) const;
     bool operator<(Privilege rhs) const;
@@ -90,7 +90,7 @@ public:
     bool CheckPrivilege(Privilege required_privilege);
 
     // 获取当前用户栈大小。
-    int UserCount();
+    size_t UserCount();
 
     // 获取当前用户 ID 。
     UserID GetNowUserID();

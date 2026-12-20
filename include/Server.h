@@ -9,6 +9,9 @@
 // 命令处理类。
 class Server
 {
+    // 员工日志。
+    EmployeeLog elog_;
+
     // 用户管理器。
     UserManager user_manager_;
 
@@ -21,16 +24,13 @@ class Server
     // 财务日志。
     FinanceLog flog_;
 
-    // 员工日志。
-    EmployeeLog elog_;
-
 public:
     // 启动。
     Server();
 
     // 执行命令。
-    bool Execute(const String &cmd);
+    bool Execute(const std::string &cmd);
 
     // 写入一条错误。
-    void WriteLogErr(const String &err);
+    void WriteLogErr(const std::string &err);
 };

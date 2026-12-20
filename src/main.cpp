@@ -1,12 +1,13 @@
 // main.cpp: 程序的入口点
 
 #include "Server.h"
+#include <iostream>
 
-bool getline_ex(String &s)
+bool getline_ex(std::string &s)
 {
     s.clear();
-    Char c;
-    while (consolein.get(c))
+    char c;
+    while (std::cin.get(c))
     {
         // LF 结束
         if (c == '\n')
@@ -17,8 +18,8 @@ bool getline_ex(String &s)
         if (c == '\r')
         {
             // CRLF 算一个
-            if (consolein.peek() == '\n')
-                consolein.get();
+            if (std::cin.peek() == '\n')
+                std::cin.get();
             return true;
         }
         s.push_back(c);
@@ -30,7 +31,7 @@ bool getline_ex(String &s)
 int main()
 {
     Server server_;
-    String cmd;
+    std::string cmd;
 
     while (getline_ex(cmd))
     {
@@ -42,7 +43,7 @@ int main()
         catch (BookstoreError &e)
         {
             server_.WriteLogErr(e.message());
-            consoleout << _T("Invalid\n");
+            std::cout << "Invalid\n";
         }
         if (flag)
         {

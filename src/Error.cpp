@@ -2,9 +2,9 @@
 
 #include "Error.h"
 
-BookstoreError::BookstoreError(String &&message) : runtime_error(""), message_(std::move(message)) {}
+BookstoreError::BookstoreError(std::string &&message) : runtime_error(""), message_(std::move(message)) {}
 
-const String &BookstoreError::message() const noexcept
+const std::string &BookstoreError::message() const noexcept
 {
     return message_;
 }

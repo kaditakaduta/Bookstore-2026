@@ -3,6 +3,7 @@
 #pragma once
 
 #include "FileMap.h"
+#include "FileList.h"
 #include "Finance.h"
 #include <optional>
 #include <tuple>
@@ -74,8 +75,8 @@ class BookManager
     // 维护关键词到 ISBN 的关系。
     FileMap<Keyword, ISBN> keyword_;
 
-    // 维护 ISBN 列表（应该有更体面的做法，todo）
-    FileMap<String_Static<2>, ISBN, 1> booklist_;
+    // 维护 ISBN 列表
+    FileSet<ISBN> booklist_;
 
     // 维护用户选择书本信息。
     std::vector<std::optional<ISBN>> selected_;

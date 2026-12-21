@@ -59,8 +59,7 @@ std::vector<BookInfo> BookManager::Show(std::optional<ISBN> isbn, std::optional<
     }
 
     // 取出isbn列表并查询。
-    auto isbnlist = booklist_.Find("1");
-    for (auto &isbnfound : isbnlist)
+    for (auto &isbnfound : booklist_)
     {
         auto sub = Show(isbnfound);
         res.insert(res.end(), sub.begin(), sub.end());
@@ -98,7 +97,7 @@ void BookManager::Select(ISBN isbn, size_t user_count)
     if (book_db_.Find(isbn).empty())
     {
         book_db_.Insert(isbn, std::tuple<BookName, Author, Keywords, Price, TotalCost, Quantity>{});
-        booklist_.Insert("1", isbn);
+        booklist_.insert(isbn);
     }
 }
 
@@ -188,8 +187,8 @@ void BookManager::Modify(std::optional<ISBN> isbn, std::optional<BookName> bookn
     // 5. 同步 isbnlist 和 selected_栈。
     if (isbn_changed)
     {
-        booklist_.Delete("1", oldisbn);
-        booklist_.Insert("1", newisbn);
+        booklist_.erase(oldisbn);
+        booklist_.insert(newisbn);
         for (auto &sel : selected_) // 当前层的 back 也会在此被改为 newisbn
         {
             if (sel == oldisbn)

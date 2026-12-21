@@ -37,7 +37,7 @@ class EmployeeLog
     FileMap<UserID, String_Static<200>> employeelog_;
 
     // 员工及删除状态列表。
-    FileMap<String_Static<2>, std::pair<UserID, bool>, 1> employeelst_;
+    FileSet<std::pair<UserID, bool>> employeelst_;
 
 public:
     // 初始化/打开员工工作日志。
@@ -63,7 +63,7 @@ class FinanceLog
     FileMap<ISBN, std::tuple<Money, Quantity, Money, Quantity>> finance_log_;
 
     // ISBN 记录。
-    FileMap<String_Static<2>, ISBN, 1> isbnlist_;
+    FileSet<ISBN> isbnlist_;
 
 public:
     // 初始化。

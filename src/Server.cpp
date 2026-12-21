@@ -466,7 +466,6 @@ bool Server::Execute(const std::string &cmd)
             throw BookstoreError("Server: Args count wrong!");
         }
     }
-    // todo: 日志。
     else if (arg0 == "log")
     {
         if (args_.size() != 1)
@@ -479,7 +478,6 @@ bool Server::Execute(const std::string &cmd)
         }
         log_.print();
     }
-    // todo: 报表。
     else if (arg0 == "report")
     {
         if (args_.size() != 2)

@@ -62,13 +62,13 @@ EmployeeLog::EmployeeLog() : employeelog_("emplolog.dat"), employeelst_("emplols
 
 void EmployeeLog::AddEmployee(const UserID &userid)
 {
-    employeelst_.Insert("1", std::make_pair(userid, true));
+    employeelst_.insert(std::make_pair(userid, true));
 }
 
 void EmployeeLog::DeleteEmployee(const UserID &userid)
 {
-    employeelst_.Delete("1", std::make_pair(userid, true));
-    employeelst_.Insert("1", std::make_pair(userid, false));
+    employeelst_.erase(std::make_pair(userid, true));
+    employeelst_.insert(std::make_pair(userid, false));
 }
 
 void EmployeeLog::Insert(const UserID &userid, const std::string &cmd)
@@ -78,8 +78,7 @@ void EmployeeLog::Insert(const UserID &userid, const std::string &cmd)
 
 void EmployeeLog::Show()
 {
-    auto list = employeelst_.Find("1");
-    for (auto &p : list)
+    for (auto &p : employeelst_)
     {
         auto wklist = employeelog_.Find(p.first);
         std::cout << "Name:" << p.first << "\t" << (p.second ? "\t" : "Deleted\t") << "ActCount:" << wklist.size() << "\n";
@@ -100,7 +99,7 @@ void FinanceLog::Spend(const ISBN &isbn, const Money &money_spent, const Quantit
     auto res = finance_log_.Find(isbn);
     if (res.empty())
     {
-        isbnlist_.Insert("1", isbn);
+        isbnlist_.insert(isbn);
         finance_log_.Insert(isbn, std::make_tuple(money_spent, quantity, Money(), Quantity()));
     }
     else
@@ -117,7 +116,7 @@ void FinanceLog::Earn(const ISBN &isbn, const Money &money_earned, const Quantit
     auto res = finance_log_.Find(isbn);
     if (res.empty())
     {
-        isbnlist_.Insert("1", isbn);
+        isbnlist_.insert(isbn);
         finance_log_.Insert(isbn, std::make_tuple(Money(), Quantity(), money_earned, quantity));
     }
     else
@@ -131,13 +130,12 @@ void FinanceLog::Earn(const ISBN &isbn, const Money &money_earned, const Quantit
 
 void FinanceLog::Check()
 {
-    auto isbnlist = isbnlist_.Find("1");
     std::cout << "=============================================== Finance Report ===============================================\n";
     std::cout << std::setw(20) << "ISBN" << std::setw(15) << "Import Price"
               << std::setw(15) << "Import Quant." << std::setw(15) << "Sell Price"
               << std::setw(15) << "Sell Quant." << std::setw(15) << "Profit"
               << std::setw(15) << "Storage" << "\n";
-    for (auto &isbn : isbnlist)
+    for (auto &isbn : isbnlist_)
     {
         auto res = finance_log_.Find(isbn)[0];
         Money spent = std::get<0>(res), earned = std::get<2>(res);

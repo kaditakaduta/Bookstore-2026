@@ -3,6 +3,7 @@
 #pragma once
 
 #include "FileMap.h"
+#include "FileList.h"
 #include <optional>
 
 class Money;
@@ -39,19 +40,13 @@ public:
     Money operator-(Money rhs);
     bool operator<(const Money &rhs) const { return value_ < rhs.value_; };
     bool operator==(const Money &rhs) const { return value_ == rhs.value_; };
-
-    // 返回value_，留给count的接口。
-    explicit operator unsigned long long() { return value_; };
 };
 
 // 财务日志。
 class FinanceRec
 {
     // 财务日志文件类。
-    FileMap<String_Static<15>, std::pair<Money, Money>> finance_rec_;
-
-    // 当前财务记录数。
-    long long cnt_;
+    FileVector<std::pair<Money, Money>> finance_rec_;
 
 public:
     // 初始化。

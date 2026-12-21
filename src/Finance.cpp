@@ -110,63 +110,45 @@ Money Money::operator-(Money rhs)
 
 FinanceRec::FinanceRec() : finance_rec_("finncrec.dat")
 {
-    // 从 count 对应的条目中取出计数器。
-    auto reccnt = finance_rec_.Find("count");
-    if (reccnt.empty())
+    if (finance_rec_.empty())
     {
-        finance_rec_.Insert("0", std::make_pair(Money("0"), Money("0")));
-        cnt_ = 0;
-    }
-    else
-    {
-        cnt_ = static_cast<unsigned long long>(reccnt[0].first) / 100;
+        finance_rec_.push_back(std::make_pair(Money(), Money()));
     }
 }
 
-FinanceRec::~FinanceRec()
-{
-    // 写入计数器。
-    auto reccnt = finance_rec_.Find("count");
-    if (!reccnt.empty())
-    {
-        finance_rec_.Delete("count", reccnt[0]);
-    }
-    finance_rec_.Insert("count", std::make_pair(Money(std::to_string(cnt_).c_str()), Money()));
-}
+FinanceRec::~FinanceRec() {}
 
 void FinanceRec::Spend(const Money &money_spent)
 {
-    auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
-    ++cnt_;
-    finance_rec_.Insert(std::to_string(cnt_).c_str(), std::make_pair(now.first, now.second + money_spent));
+    auto &now = finance_rec_.back();
+    finance_rec_.push_back(std::make_pair(now.first, now.second + money_spent));
 }
 
 void FinanceRec::Earn(const Money &money_earned)
 {
-    auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
-    ++cnt_;
-    finance_rec_.Insert(std::to_string(cnt_).c_str(), std::make_pair(now.first + money_earned, now.second));
+    auto &now = finance_rec_.back();
+    finance_rec_.push_back(std::make_pair(now.first + money_earned, now.second));
 }
 
 std::optional<std::pair<Money, Money>> FinanceRec::Check(std::optional<long long> count)
 {
     if (!count.has_value())
     {
-        auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
+        auto now = finance_rec_.back();
         return std::make_pair(now.first, now.second);
     }
     if (count.value() == 0)
     {
         return std::nullopt;
     }
-    else if (count.value() > cnt_)
+    else if (count.value() >= static_cast<long long>(finance_rec_.size()))
     {
         throw BookstoreError("FinanceLog: no so many trades.");
     }
     else
     {
-        auto his = finance_rec_.Find(std::to_string(cnt_ - count.value()).c_str())[0];
-        auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
+        auto his = finance_rec_[finance_rec_.size() - 1 - count.value()];
+        auto now = finance_rec_.back();
         return std::make_pair(now.first - his.first, now.second - his.second);
     }
 }

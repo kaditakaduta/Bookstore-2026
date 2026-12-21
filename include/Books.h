@@ -14,28 +14,28 @@ public:
 };
 
 // 书名类
-class BookName : public String_Static<60>
+class BookName : public String_Static<240>
 {
 public:
     BookName(const std::string &str = "");
 };
 
 // 作者类
-class Author : public String_Static<60>
+class Author : public String_Static<240>
 {
 public:
     Author(const std::string &str = "");
 };
 
 // 关键词类
-class Keyword : public String_Static<60>
+class Keyword : public String_Static<240>
 {
 public:
     Keyword(const std::string &str = "");
 };
 
 // 关键词列表类
-class Keywords : public String_Static<60>
+class Keywords : public String_Static<240>
 {
 public:
     Keywords(const std::string &str = "");

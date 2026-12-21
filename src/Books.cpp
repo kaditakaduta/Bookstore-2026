@@ -1,6 +1,7 @@
 // Books.cpp: 图书管理类 实现文件
 
 #include "Books.h"
+#include "Utf8.h"
 #include <iostream>
 
 BookManager::BookManager() : book_db_("bookdtbs.dat"), bookname_("bookname.dat"),
@@ -246,10 +247,25 @@ std::optional<ISBN> BookManager::GetNowSelected()
 }
 
 // 关键词组构造
-Keywords::Keywords(const std::string &str) : String_Static<60>(str.c_str())
+Keywords::Keywords(const std::string &str) : String_Static<240>(str.c_str())
 {
     // 检查不含双引号。
     expect(str).toContainNoneOf("\"");
+
+    auto ustr = DecodeUtf8(str);
+
+    // 检查长度。
+    expect(ustr.size()).le(60);
+
+    // 检查字符集。
+    for (auto c : ustr)
+    {
+        if (!(IsHan(c) || IsValidCharacter(c) || IsPrintAscii(c)))
+        {
+            throw BookstoreError("Keywords: Invalid Character.");
+        }
+    }
+
     // 尝试进行分词操作以验证合法性。
     Separate();
 }
@@ -293,27 +309,74 @@ std::vector<Keyword> Keywords::Separate()
 }
 
 // 关键词构造。
-Keyword::Keyword(const std::string &str) : String_Static<60>(str.c_str())
+Keyword::Keyword(const std::string &str) : String_Static<240>(str.c_str())
 {
     // 检查不含有 | 字符和双引号。
     expect(str).toContainNoneOf("|\"");
+
+    auto ustr = DecodeUtf8(str);
+
+    // 检查长度。
+    expect(ustr.size()).le(60);
+
+    // 检查字符集。
+    for (auto c : ustr)
+    {
+        if (!(IsHan(c) || IsValidCharacter(c) || IsPrintAscii(c)))
+        {
+            throw BookstoreError("Keyword: Invalid Character.");
+        }
+    }
 }
 
 // ISBN 构造。
 ISBN::ISBN(const std::string &str) : String_Static<20>(str.c_str())
 {
+    // 只放行可见 ASCII。
+    for (unsigned char c : str)
+    {
+        expect(c).ge(0x20).And.le(0x7E);
+    }
 }
 
 // 书名构造。
-BookName::BookName(const std::string &str) : String_Static<60>(str.c_str())
+BookName::BookName(const std::string &str) : String_Static<240>(str.c_str())
 {
     // 检查不含有双引号。
     expect(str).toContainNoneOf("\"");
+
+    auto ustr = DecodeUtf8(str);
+
+    // 检查长度。
+    expect(ustr.size()).le(60);
+
+    // 检查字符集。
+    for (auto c : ustr)
+    {
+        if (!(IsHan(c) || IsValidCharacter(c) || IsPrintAscii(c)))
+        {
+            throw BookstoreError("BookName: Invalid Character.");
+        }
+    }
 }
 
 // 作者构造。
-Author::Author(const std::string &str) : String_Static<60>(str.c_str())
+Author::Author(const std::string &str) : String_Static<240>(str.c_str())
 {
     // 检查不含双引号。
     expect(str).toContainNoneOf("\"");
+
+    auto ustr = DecodeUtf8(str);
+
+    // 检查长度。
+    expect(ustr.size()).le(60);
+
+    // 检查字符集。
+    for (auto c : ustr)
+    {
+        if (!(IsHan(c) || IsValidCharacter(c) || IsPrintAscii(c)))
+        {
+            throw BookstoreError("Author: Invalid Character.");
+        }
+    }
 }

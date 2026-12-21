@@ -9,14 +9,13 @@ Server::Server() : elog_(), user_manager_(&elog_), book_manager_(), log_("bkstol
 bool Server::Execute(const std::string &cmd)
 {
     log_.InsertCmd(user_manager_.GetNowUserID(), cmd);
-
     // Part O: 检查字符集。
-    for (auto c : cmd)
+    for (unsigned char c : cmd)
     {
-        // 检查可见 ASCII 字符。
-        expect(static_cast<unsigned char>(c)).ge(32).And.le(126);
+        // 拒绝不可见 ASCII。
+        expect(c).ge(0x20);
+        expect(c).Not().toBe(0x7F);
     }
-
     // 命令参数表
     std::vector<std::string> args_;
 

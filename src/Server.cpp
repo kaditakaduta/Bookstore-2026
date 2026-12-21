@@ -2,6 +2,39 @@
 
 #include "Server.h"
 
+#include <iostream>
+#include <tuple>
+
+// 输出书籍查询结果。
+static void PrintBooks(const std::vector<BookInfo> &books)
+{
+    if (books.empty())
+    {
+        std::cout << "\n";
+        return;
+    }
+    for (const auto &b : books)
+    {
+        std::cout << std::get<0>(b) << "\t"
+                  << std::get<1>(b) << "\t"
+                  << std::get<2>(b) << "\t"
+                  << std::get<3>(b) << "\t"
+                  << std::get<4>(b) << "\t"
+                  << std::get<5>(b) << "\n";
+    }
+}
+
+// 输出财务记录查询结果。空 optional 输出空行。
+static void PrintFinance(const std::optional<std::pair<Money, Money>> &res)
+{
+    if (!res.has_value())
+    {
+        std::cout << "\n";
+        return;
+    }
+    std::cout << "+ " << res->first << " - " << res->second << "\n";
+}
+
 // 初始化命令处理类。
 Server::Server() : elog_(), user_manager_(&elog_), book_manager_(), log_("bkstolog.txt"), flog_() {}
 
@@ -158,7 +191,7 @@ bool Server::Execute(const std::string &cmd)
             {
                 throw BookstoreError("Show: Unauthorized.");
             }
-            book_manager_.Show();
+            PrintBooks(book_manager_.Show());
         }
         else if (args_.size() == 2)
         {
@@ -169,7 +202,7 @@ bool Server::Execute(const std::string &cmd)
                 {
                     throw BookstoreError("Show Finance: Unauthorized.");
                 }
-                book_manager_.finance_rec_.Check(std::nullopt);
+                PrintFinance(book_manager_.finance_rec_.Check(std::nullopt));
                 elog_.Insert(user_manager_.GetNowUserID(), cmd);
                 return false;
             }
@@ -184,7 +217,7 @@ bool Server::Execute(const std::string &cmd)
                 {
                     throw BookstoreError("Show: ISBN empty.");
                 }
-                book_manager_.Show(ISBN(args_[1].substr(6).c_str()));
+                PrintBooks(book_manager_.Show(ISBN(args_[1].substr(6).c_str())));
             }
             else if (args_[1].substr(0, 7) == "-name=\"")
             {
@@ -196,7 +229,7 @@ bool Server::Execute(const std::string &cmd)
                 {
                     throw BookstoreError("Show: BookName empty.");
                 }
-                book_manager_.Show(std::nullopt, BookName(args_[1].substr(7, args_[1].size() - 8).c_str()));
+                PrintBooks(book_manager_.Show(std::nullopt, BookName(args_[1].substr(7, args_[1].size() - 8).c_str())));
             }
             else if (args_[1].substr(0, 9) == "-author=\"")
             {
@@ -208,7 +241,7 @@ bool Server::Execute(const std::string &cmd)
                 {
                     throw BookstoreError("Show: Author empty.");
                 }
-                book_manager_.Show(std::nullopt, std::nullopt, Author(args_[1].substr(9, args_[1].size() - 10).c_str()));
+                PrintBooks(book_manager_.Show(std::nullopt, std::nullopt, Author(args_[1].substr(9, args_[1].size() - 10).c_str())));
             }
             else if (args_[1].substr(0, 10) == "-keyword=\"")
             {
@@ -220,7 +253,7 @@ bool Server::Execute(const std::string &cmd)
                 {
                     throw BookstoreError("Show: keywords empty.");
                 }
-                book_manager_.Show(std::nullopt, std::nullopt, std::nullopt, Keyword(args_[1].substr(10, args_[1].size() - 11).c_str()));
+                PrintBooks(book_manager_.Show(std::nullopt, std::nullopt, std::nullopt, Keyword(args_[1].substr(10, args_[1].size() - 11).c_str())));
             }
             else
             {
@@ -247,7 +280,7 @@ bool Server::Execute(const std::string &cmd)
                 throw BookstoreError("Show Finance: Invalid count.");
             }
             expect(count).le(INT32_MAX);
-            book_manager_.finance_rec_.Check(count);
+            PrintFinance(book_manager_.finance_rec_.Check(count));
         }
         else
         {
@@ -275,6 +308,7 @@ bool Server::Execute(const std::string &cmd)
                 throw BookstoreError("Buy: Quantity wrong.");
             }
             auto earned = book_manager_.Buy(ISBN(args_[1].c_str()), q);
+            std::cout << earned << "\n";
             flog_.Earn(ISBN(args_[1].c_str()), earned, q);
         }
         else

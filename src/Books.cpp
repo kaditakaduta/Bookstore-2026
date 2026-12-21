@@ -9,82 +9,63 @@ BookManager::BookManager() : book_db_("bookdtbs.dat"), bookname_("bookname.dat")
                              booklist_("bookisbn.dat"), selected_({std::nullopt}) {}
 
 // 查询。
-void BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keyword> keyword)
+std::vector<BookInfo> BookManager::Show(std::optional<ISBN> isbn, std::optional<BookName> bookname, std::optional<Author> author, std::optional<Keyword> keyword)
 {
+    std::vector<BookInfo> res;
+
     // 按 isbn 查询。
     if (isbn.has_value())
     {
-        auto res = book_db_.Find(isbn.value());
-        if (res.empty())
+        auto found = book_db_.Find(isbn.value());
+        if (!found.empty())
         {
-            std::cout << "\n";
+            auto &i = found[0];
+            res.push_back(BookInfo{isbn.value(), std::get<0>(i), std::get<1>(i), std::get<2>(i), std::get<3>(i), std::get<5>(i)});
         }
-        else
-        {
-            auto &i = res[0];
-            std::cout << isbn.value() << "\t"
-                      << std::get<0>(i) << "\t"
-                      << std::get<1>(i) << "\t"
-                      << std::get<2>(i) << "\t"
-                      << std::get<3>(i) << "\t"
-                      << std::get<5>(i) << "\n";
-        }
-        return;
+        return res;
     }
     // 按书名查询。
     if (bookname.has_value())
     {
         auto isbnlist = bookname_.Find(bookname.value());
-        if (isbnlist.empty())
-        {
-            std::cout << "\n";
-        }
         for (auto &isbnfound : isbnlist)
         {
-            Show(isbnfound);
+            auto sub = Show(isbnfound);
+            res.insert(res.end(), sub.begin(), sub.end());
         }
-        return;
+        return res;
     }
     // 按作者查询。
     if (author.has_value())
     {
         auto isbnlist = author_.Find(author.value());
-        if (isbnlist.empty())
-        {
-            std::cout << "\n";
-        }
         for (auto &isbnfound : isbnlist)
         {
-            Show(isbnfound);
+            auto sub = Show(isbnfound);
+            res.insert(res.end(), sub.begin(), sub.end());
         }
-        return;
+        return res;
     }
     // 按关键词查询。
     if (keyword.has_value())
     {
         auto isbnlist = keyword_.Find(keyword.value());
-        if (isbnlist.empty())
-        {
-            std::cout << "\n";
-        }
         for (auto &isbnfound : isbnlist)
         {
-            Show(isbnfound);
+            auto sub = Show(isbnfound);
+            res.insert(res.end(), sub.begin(), sub.end());
         }
-        return;
+        return res;
     }
 
     // 取出isbn列表并查询。
     auto isbnlist = booklist_.Find("1");
-    if (isbnlist.empty())
-    {
-        std::cout << "\n";
-        return;
-    }
     for (auto &isbnfound : isbnlist)
     {
-        Show(isbnfound);
+        auto sub = Show(isbnfound);
+        res.insert(res.end(), sub.begin(), sub.end());
     }
+    return res;
 }
 
 // 购买。
@@ -103,7 +84,6 @@ Money BookManager::Buy(ISBN isbn, Quantity quantity)
         throw BookstoreError("Buy: Storage not enough.");
     }
     std::get<5>(i) -= quantity;
-    std::cout << std::get<3>(i) * quantity << "\n";
     book_db_.Delete(isbn, res[0]);
     book_db_.Insert(isbn, i);
     finance_rec_.Earn(std::get<3>(i) * quantity);

@@ -5,6 +5,8 @@
 #include "FileMap.h"
 #include "Finance.h"
 #include <optional>
+#include <tuple>
+#include <vector>
 
 // ISBN 类
 class ISBN : public String_Static<20>
@@ -53,6 +55,9 @@ using Price = Money;
 // 总价
 using TotalCost = Money;
 
+// 单条图书信息：ISBN, 书名, 作者, 关键词, 价格, 库存
+using BookInfo = std::tuple<ISBN, BookName, Author, Keywords, Price, Quantity>;
+
 // 图书管理类
 class BookManager
 {
@@ -84,8 +89,8 @@ public:
     // 初始化图书管理。
     BookManager();
 
-    // 根据信息查询图书。
-    void Show(std::optional<ISBN> isbn = std::nullopt, std::optional<BookName> bookname = std::nullopt, std::optional<Author> author = std::nullopt, std::optional<Keyword> keyword = std::nullopt);
+    // 根据信息查询图书，返回按 ISBN 升序的书目。
+    std::vector<BookInfo> Show(std::optional<ISBN> isbn = std::nullopt, std::optional<BookName> bookname = std::nullopt, std::optional<Author> author = std::nullopt, std::optional<Keyword> keyword = std::nullopt);
 
     // 购买 [quantity] 本图书。
     Money Buy(ISBN isbn, Quantity quantity);

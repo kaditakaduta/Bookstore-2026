@@ -148,17 +148,16 @@ void FinanceRec::Earn(const Money &money_earned)
     finance_rec_.Insert(std::to_string(cnt_).c_str(), std::make_pair(now.first + money_earned, now.second));
 }
 
-void FinanceRec::Check(std::optional<long long> count)
+std::optional<std::pair<Money, Money>> FinanceRec::Check(std::optional<long long> count)
 {
     if (!count.has_value())
     {
         auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
-        std::cout << "+ " << now.first << " - " << now.second << "\n";
-        return;
+        return std::make_pair(now.first, now.second);
     }
     if (count.value() == 0)
     {
-        std::cout << "\n";
+        return std::nullopt;
     }
     else if (count.value() > cnt_)
     {
@@ -168,6 +167,6 @@ void FinanceRec::Check(std::optional<long long> count)
     {
         auto his = finance_rec_.Find(std::to_string(cnt_ - count.value()).c_str())[0];
         auto now = finance_rec_.Find(std::to_string(cnt_).c_str())[0];
-        std::cout << "+ " << now.first - his.first << " - " << now.second - his.second << "\n";
+        return std::make_pair(now.first - his.first, now.second - his.second);
     }
 }

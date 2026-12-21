@@ -66,6 +66,6 @@ public:
     // 记录一笔收入。
     void Earn(const Money &money_earned);
 
-    // 查询。
-    void Check(std::optional<long long> count);
+    // 查询。返回 (收入, 支出)；空 optional 表示输出空行。
+    std::optional<std::pair<Money, Money>> Check(std::optional<long long> count);
 };

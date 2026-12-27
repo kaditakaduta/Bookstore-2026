@@ -5,8 +5,9 @@
 #include <filesystem>
 #include <iostream>
 #include <iomanip>
+#include <sstream>
 
-Log::Log(const std::string &name)
+Log::Log(const std::string &name) : filename_(name)
 {
     std::filesystem::path path(name); // require C++ 17, support std::string and std::wstring.
     // try to open.
@@ -48,12 +49,33 @@ void Log::InsertErr(const std::string &err)
 
 void Log::print()
 {
+    file_.flush();
+    file_.clear();
     file_.seekg(0);
     std::string s;
     while (getline(file_, s))
     {
         std::cout << s << "\n";
     }
+    file_.clear();
+    file_.seekp(0, std::ios::end);
+}
+
+std::string Log::GetContent()
+{
+    file_.flush();
+    std::ifstream in(filename_, std::ios::in);
+    std::ostringstream oss;
+    std::string line;
+    while (std::getline(in, line))
+    {
+        if (!line.empty() && line.back() == '\r')
+        {
+            line.pop_back();
+        }
+        oss << line << "\r\n";
+    }
+    return oss.str();
 }
 
 EmployeeLog::EmployeeLog() : employeelog_("emplolog.dat"), employeelst_("emplolst.dat")

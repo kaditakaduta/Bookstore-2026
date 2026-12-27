@@ -1,2 +1,46 @@
+## VSCode 临时和生成文件。
 build/
 .vscode/
+
+## Bookstore 数据库
+*.dat
+*.txt
+
+## VS 临时和生成文件。
+
+# 用户特定文件
+*.rsuser
+*.suo
+*.user
+*.userosscache
+*.sln.docstates
+# 编译生成的文件和目录
+[Dd]ebug/
+[Rr]elease/
+x64/
+x86/
+[Oo]bj/
+[Bb]in/
+# Visual Studio 缓存文件
+.vs/
+# 日志和临时文件
+*.log
+*.tmp
+# Visual C++ 特定文件
+*.aps
+*.ncb
+*.opendb
+*.opensdf
+*.sdf
+*.VC.db
+# 编译器生成的文件
+*.ilk
+*.meta
+*.obj
+*.pch
+*.pdb
+*.ipdb
+*.pgc
+*.pgd
+# 其他不必要的文件
+*.cachefile

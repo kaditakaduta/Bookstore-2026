@@ -12,6 +12,9 @@ class Log
 {
     // 日志文件。
     std::fstream file_;
+    
+    // 日志文件名。
+    std::string filename_;
 
 public:
     // 初始化/打开日志文件。
@@ -28,6 +31,9 @@ public:
 
     // 打印整份文件。
     void print();
+
+    // 返回日志全文。每行以 \r\n 结尾。
+    std::string GetContent();
 };
 
 // 员工工作日志类。

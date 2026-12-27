@@ -85,6 +85,7 @@ class BookManager
     FinanceRec finance_rec_;
 
     friend class Server;
+    friend class GuiBackend;
 
 public:
     // 初始化图书管理。

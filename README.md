@@ -676,6 +676,18 @@ void Check();
 
 本项目实现了书名、作者、关键词的中文支持。声明于 Utf8.h ，实现于 Utf8.cpp。
 
+### GUI
+
+本项目实现了 GUI。实现内容位于 gui 文件夹中。
+
+使用 MFC 实现，仅支持 Windows 系统。
+
+参见：
+
+[系统安装手册](./gui/Install.md)
+
+[用户手册](./gui/Users.md)
+
 ## 其他补充说明
 
 我的 [需求分析文档](./docs/RequirementsAnalysis.md) 。
